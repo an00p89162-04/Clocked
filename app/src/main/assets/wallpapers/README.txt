@@ -1,7 +1,8 @@
-Add your own wallpapers here (use free-licensed images: Unsplash, Pexels, Pixabay, or your own art):
+Optional: bundle your own wallpapers into the APK (free-licensed images only: Unsplash, Pexels, Pixabay, your own art).
 
-  wallpapers/My_Mountain/bg.jpg        <- full background (any size, center-cropped)
-  wallpapers/My_Mountain/subject.png   <- OPTIONAL transparent PNG, same size as bg.
-                                          Drawn ON TOP of the clock = the depth effect.
+  wallpapers/My_Mountain/bg.jpg        <- background (center-cropped to the screen)
+  wallpapers/My_Mountain/subject.png   <- OPTIONAL transparent cut-out, same framing as bg.
+                                          Drawn ON TOP of the clock = depth effect.
 
-Folder name becomes the wallpaper name (underscores -> spaces). Push to GitHub and the APK rebuilds.
+You can also add photos directly inside the app with "+ My photo".
+Fonts in assets/fonts are from Google Fonts (SIL Open Font License / Apache 2.0).

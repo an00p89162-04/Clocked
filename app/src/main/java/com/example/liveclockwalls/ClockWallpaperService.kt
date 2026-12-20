@@ -12,27 +12,61 @@ class ClockWallpaperService : WallpaperService() {
 
     inner class ClockEngine : Engine() {
         private val handler = Handler(Looper.getMainLooper())
-        private val prefs = getSharedPreferences("prefs", MODE_PRIVATE)
-        private val walls by lazy { Walls.all(applicationContext) }
+        private val prefs = Prefs.sp(applicationContext)
+        private val scene = Scene()
+        private val tilt = Tilt(applicationContext)
+        private var wall: Wall? = null
+        private var cfg: Cfg? = null
         private var visible = false
-        private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> drawFrame() }
 
-        private val tick = object : Runnable {
-            override fun run() {
+        private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "active" || key == "cfg_" + (wall?.id ?: "")) {
+                reload()
                 drawFrame()
-                if (visible) handler.postDelayed(this, 60_000L - System.currentTimeMillis() % 60_000L + 50L)
+                schedule()
             }
+        }
+
+        private val tick = Runnable { drawFrame(); schedule() }
+
+        private fun reload() {
+            val w = Walls.find(applicationContext, prefs.getString("active", null))
+            wall = w
+            cfg = Prefs.loadCfg(applicationContext, w)
+            updateSensor()
+        }
+
+        private fun updateSensor() {
+            val c = cfg
+            if (visible && c != null && (c.parTextOn || c.parWallOn)) tilt.start() else tilt.stop()
+        }
+
+        private fun schedule() {
+            handler.removeCallbacks(tick)
+            if (!visible) return
+            val c = cfg ?: return
+            val now = System.currentTimeMillis()
+            val animated = c.fx != 0 || c.parTextOn || c.parWallOn
+            val d = when {
+                animated -> 33L
+                c.hasSeconds() -> 1000L - now % 1000L + 5L
+                else -> 60_000L - now % 60_000L + 50L
+            }
+            handler.postDelayed(tick, d)
         }
 
         override fun onCreate(surfaceHolder: SurfaceHolder) {
             super.onCreate(surfaceHolder)
+            Fonts.init(applicationContext)
+            reload()
             prefs.registerOnSharedPreferenceChangeListener(listener)
         }
 
         override fun onVisibilityChanged(v: Boolean) {
             visible = v
+            updateSensor()
             handler.removeCallbacks(tick)
-            if (v) tick.run()
+            if (v) { drawFrame(); schedule() }
         }
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
@@ -42,17 +76,19 @@ class ClockWallpaperService : WallpaperService() {
 
         override fun onDestroy() {
             handler.removeCallbacks(tick)
+            tilt.stop()
             prefs.unregisterOnSharedPreferenceChangeListener(listener)
             super.onDestroy()
         }
 
         private fun drawFrame() {
+            val w = wall ?: return
+            val c = cfg ?: return
             val holder = surfaceHolder
             val canvas = try { holder.lockCanvas() } catch (e: Exception) { null } ?: return
             try {
-                val idx = prefs.getInt("wall", 0).coerceIn(0, walls.size - 1)
-                Renderer.render(canvas, canvas.width, canvas.height, walls[idx],
-                    DateFormat.is24HourFormat(applicationContext))
+                scene.draw(canvas, canvas.width, canvas.height, w, c,
+                    DateFormat.is24HourFormat(applicationContext), tilt.x, tilt.y)
             } finally {
                 holder.unlockCanvasAndPost(canvas)
             }

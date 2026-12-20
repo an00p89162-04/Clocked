@@ -1,0 +1,420 @@
+package com.example.liveclockwalls
+
+import android.app.Activity
+import android.app.WallpaperManager
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.Gravity
+import android.view.View
+import android.widget.*
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class EditorActivity : Activity() {
+    private lateinit var wall: Wall
+    private lateinit var cfg: Cfg
+    private lateinit var preview: PreviewView
+    private lateinit var mainBar: LinearLayout
+    private lateinit var subBar: LinearLayout
+    private lateinit var content: LinearLayout
+    private lateinit var heart: TextView
+    private var mainTab = 0
+    private var subTab = 0
+
+    private val BLUE = 0xFF485A91.toInt()
+    private val LIGHT = 0xFFE3E3EE.toInt()
+    private val mainNames = listOf("Clock", "Date", "Text", "Effects", "Parallax", "Colorize")
+
+    private fun subNames(m: Int): List<String> = when (m) {
+        0, 1 -> listOf("Format", "Typography", "Colors", "Position")
+        2 -> listOf("Content", "Typography", "Colors", "Position")
+        3 -> listOf("Type", "Properties", "Appearance")
+        4 -> listOf("Clock, Date & Text", "Wallpaper")
+        else -> listOf("Adjustment")
+    }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun roundBg(color: Int, r: Float) = GradientDrawable().apply {
+        setColor(color); cornerRadius = dp(r.toInt()).toFloat()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Fonts.init(this)
+        wall = Walls.find(this, intent.getStringExtra("id"))
+        cfg = Prefs.loadCfg(this, wall)
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFFF8F8FF.toInt())
+        }
+
+        // top bar
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(6), dp(12), dp(6))
+        }
+        top.addView(TextView(this).apply {
+            text = "\u2039"; textSize = 36f; setTextColor(0xFF111111.toInt()); setPadding(dp(8), 0, dp(12), dp(4))
+            setOnClickListener { finish() }
+        })
+        top.addView(TextView(this).apply {
+            text = wall.name; textSize = 20f; setTextColor(0xFF111111.toInt()); gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        heart = TextView(this).apply {
+            textSize = 26f; setPadding(dp(10), 0, dp(14), 0)
+            setOnClickListener { Prefs.toggleFav(this@EditorActivity, wall.id); updateHeart() }
+        }
+        top.addView(heart)
+        top.addView(TextView(this).apply {
+            text = "Apply"; textSize = 16f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            setPadding(dp(22), dp(10), dp(22), dp(10)); background = roundBg(BLUE, 24f)
+            setOnClickListener { applyWallpaper() }
+        })
+        root.addView(top)
+        updateHeart()
+
+        // preview
+        val ph = (resources.displayMetrics.heightPixels * 0.38f).toInt()
+        val pw = (ph * 9f / 19.5f).toInt()
+        preview = PreviewView(this).apply { this.wall = this@EditorActivity.wall; this.cfg = this@EditorActivity.cfg }
+        val holder = FrameLayout(this)
+        holder.addView(preview, FrameLayout.LayoutParams(pw, ph, Gravity.CENTER))
+        root.addView(holder, LinearLayout.LayoutParams(-1, ph + dp(8)))
+
+        // bottom panel
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                setColor(0xFFEDEDF7.toInt())
+                cornerRadii = floatArrayOf(dp(28).toFloat(), dp(28).toFloat(), dp(28).toFloat(), dp(28).toFloat(), 0f, 0f, 0f, 0f)
+            }
+            setPadding(dp(10), dp(12), dp(10), 0)
+        }
+        mainBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val mainScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(mainBar) }
+        val mainRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        mainRow.addView(mainScroll, LinearLayout.LayoutParams(0, -2, 1f))
+        mainRow.addView(TextView(this).apply {
+            text = "\u27F2"; textSize = 26f; setTextColor(0xFF111111.toInt()); setPadding(dp(14), 0, dp(10), 0)
+            setOnClickListener { resetAll() }
+        })
+        panel.addView(mainRow)
+        subBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        panel.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(subBar) },
+            LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(8), 0, dp(4)) })
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4), dp(4), dp(4), dp(40)) }
+        panel.addView(ScrollView(this).apply { addView(content) }, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(panel, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        setContentView(root)
+        showTabs()
+    }
+
+    override fun onResume() { super.onResume(); preview.startSensors() }
+    override fun onPause() { super.onPause(); preview.stopSensors() }
+
+    // ---------- actions ----------
+    private fun updateHeart() {
+        val fav = Prefs.isFav(this, wall.id)
+        heart.text = if (fav) "\u2665" else "\u2661"
+        heart.setTextColor(if (fav) 0xFFE53935.toInt() else 0xFF111111.toInt())
+    }
+
+    private fun changed() {
+        Prefs.saveCfg(this, wall, cfg)
+        preview.invalidate()
+    }
+
+    private fun resetAll() {
+        Prefs.resetCfg(this, wall)
+        cfg = wall.makeCfg()
+        preview.cfg = cfg
+        changed()
+        showTabs()
+    }
+
+    private fun applyWallpaper() {
+        Prefs.saveCfg(this, wall, cfg)
+        Prefs.sp(this).edit().putString("active", wall.id).apply()
+        val component = ComponentName(this, ClockWallpaperService::class.java)
+        try {
+            startActivity(Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, component))
+        } catch (e: ActivityNotFoundException) {
+            startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
+        }
+    }
+
+    // ---------- tabs ----------
+    private fun showTabs() {
+        mainBar.removeAllViews()
+        mainNames.forEachIndexed { i, n ->
+            val on = i == mainTab
+            mainBar.addView(TextView(this).apply {
+                text = n; textSize = 15f
+                setTextColor(if (on) Color.WHITE else 0xFF333333.toInt())
+                background = roundBg(if (on) BLUE else LIGHT, 20f)
+                setPadding(dp(16), dp(10), dp(16), dp(10))
+                setOnClickListener { mainTab = i; subTab = 0; showTabs() }
+            }, LinearLayout.LayoutParams(-2, -2).apply { setMargins(dp(3), 0, dp(3), 0) })
+        }
+        subBar.removeAllViews()
+        subNames(mainTab).forEachIndexed { i, n ->
+            val on = i == subTab
+            subBar.addView(TextView(this).apply {
+                text = n; textSize = 15f
+                setTextColor(if (on) BLUE else 0xFF777777.toInt())
+                if (on) setTypeface(typeface, Typeface.BOLD)
+                setPadding(dp(14), dp(8), dp(14), dp(8))
+                setOnClickListener { subTab = i; showTabs() }
+            })
+        }
+        content.removeAllViews()
+        when (mainTab) {
+            0, 1, 2 -> layerContent()
+            3 -> fxContent()
+            4 -> parContent()
+            else -> colContent()
+        }
+    }
+
+    private fun add(v: View) {
+        content.addView(v, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(4), 0, dp(4)) })
+    }
+
+    // ---------- tab contents ----------
+    private fun layerContent() {
+        val isClock = mainTab == 0
+        val isDate = mainTab == 1
+        val isText = mainTab == 2
+        val L = if (isClock) cfg.clock else if (isDate) cfg.date else cfg.text
+        when (subTab) {
+            0 -> {
+                if (isText) {
+                    add(toggle("Layer Enabled", L.on) { L.on = it; changed() })
+                    add(label("Text"))
+                    add(EditText(this).apply {
+                        setText(L.text); hint = "Type something"
+                        background = roundBg(0xFFF6F6FC.toInt(), 12f)
+                        setPadding(dp(14), dp(10), dp(14), dp(10))
+                        addTextChangedListener(object : TextWatcher {
+                            override fun afterTextChanged(s: Editable?) { L.text = s?.toString() ?: ""; changed() }
+                            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                        })
+                    })
+                } else {
+                    add(toggle(if (isClock) "Show Clock" else "Show Date", L.on) { L.on = it; changed() })
+                    add(label(if (isClock) "Time Format" else "Date Format"))
+                    val labels = if (isClock) Opts.CLOCK_FORMATS
+                    else Opts.DATE_FORMATS.map { SimpleDateFormat(it, Locale.getDefault()).format(Date()) }
+                    add(chips(labels, L.fmt, if (isClock) 4 else 2, null) { L.fmt = it; changed() })
+                }
+            }
+            1 -> {
+                add(label("Font"))
+                add(chips(Fonts.names, L.font, 2, { Fonts.get(it) }) { L.font = it; changed() })
+                add(slider("Letter spacing", -0.1f, 0.6f, L.spacing) { L.spacing = it; changed() })
+                if (!isDate) add(slider("Line spacing", 0.5f, 1.5f, L.lineGap) { L.lineGap = it; changed() })
+                if (!isClock) add(toggle("ALL CAPS", L.caps) { L.caps = it; changed() })
+            }
+            2 -> {
+                add(colorPicker(if (isClock) "Hours" else "Color", L.c1) {
+                    L.c1 = it
+                    if (!isClock) { L.c2 = it; L.c3 = it }
+                    changed()
+                })
+                if (isClock) {
+                    add(colorPicker("Minutes", L.c2) { L.c2 = it; changed() })
+                    add(colorPicker("Seconds", L.c3) { L.c3 = it; changed() })
+                }
+                add(slider("Opacity", 0f, 1f, L.alpha) { L.alpha = it; changed() })
+            }
+            else -> {
+                add(slider("Position X", -0.5f, 0.5f, L.dx) { L.dx = it; changed() })
+                add(slider("Position Y", -0.5f, 0.5f, L.dy) { L.dy = it; changed() })
+                add(slider("Rotation", -180f, 180f, L.rot, "%.0f") { L.rot = it; changed() })
+                add(slider("Scale", 0.3f, 2.5f, L.size) { L.size = it; changed() })
+            }
+        }
+    }
+
+    private fun fxContent() {
+        when (subTab) {
+            0 -> {
+                add(label("Effect Style"))
+                add(chips(Opts.FX, cfg.fx, 4, null) { cfg.fx = it; changed() })
+            }
+            1 -> {
+                add(slider("Amount", 10f, 400f, cfg.fxAmount, "%.0f") { cfg.fxAmount = it; changed() })
+                add(slider("Speed", 0.2f, 3f, cfg.fxSpeed) { cfg.fxSpeed = it; changed() })
+                add(slider("Size", 0.4f, 3f, cfg.fxSize) { cfg.fxSize = it; changed() })
+            }
+            else -> {
+                add(colorPicker("Color", cfg.fxColor) { cfg.fxColor = it; changed() })
+                add(slider("Opacity", 0.1f, 1f, cfg.fxAlpha) { cfg.fxAlpha = it; changed() })
+            }
+        }
+    }
+
+    private fun parContent() {
+        if (subTab == 0) {
+            add(label("Clock & Date 3D Motion"))
+            add(toggle("Enable 3D Parallax", cfg.parTextOn) { cfg.parTextOn = it; changed() })
+            add(slider("Strength", 0.2f, 2f, cfg.parTextAmt) { cfg.parTextAmt = it; changed() })
+        } else {
+            add(label("Wallpaper 3D Motion"))
+            add(toggle("Enable 3D Parallax", cfg.parWallOn) { cfg.parWallOn = it; changed() })
+            add(slider("Strength", 0.2f, 2f, cfg.parWallAmt) { cfg.parWallAmt = it; changed() })
+        }
+        add(label("Tilt your phone to see the layers move."))
+    }
+
+    private fun colContent() {
+        add(label("Hue Rotation"))
+        add(slider("Hue", 0f, 360f, cfg.hue, "%.0f") { cfg.hue = it; changed() })
+        add(slider("Saturation (0 = grayscale)", 0f, 2f, cfg.sat) { cfg.sat = it; changed() })
+        add(slider("Brightness", -0.5f, 0.5f, cfg.bright) { cfg.bright = it; changed() })
+        add(slider("Contrast", 0.5f, 1.5f, cfg.contrast) { cfg.contrast = it; changed() })
+        add(TextView(this).apply {
+            text = "Reset colors"; gravity = Gravity.CENTER; textSize = 15f; setTextColor(Color.WHITE)
+            background = roundBg(BLUE, 16f); setPadding(0, dp(12), 0, dp(12))
+            setOnClickListener { cfg.hue = 0f; cfg.sat = 1f; cfg.bright = 0f; cfg.contrast = 1f; changed(); showTabs() }
+        })
+    }
+
+    // ---------- UI builders ----------
+    private fun label(t: String) = TextView(this).apply {
+        text = t; textSize = 13f; setTextColor(0xFF555B7A.toInt()); setPadding(dp(4), dp(10), 0, dp(2))
+    }
+
+    private fun toggle(title: String, value: Boolean, onChange: (Boolean) -> Unit): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(10), dp(12), dp(10)); background = roundBg(0xFFF6F6FC.toInt(), 16f)
+        }
+        row.addView(TextView(this).apply { text = title; textSize = 16f; setTextColor(0xFF111111.toInt()) },
+            LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(Switch(this).apply {
+            isChecked = value
+            setOnCheckedChangeListener { _, b -> onChange(b) }
+        })
+        return row
+    }
+
+    private fun slider(title: String, lo: Float, hi: Float, value: Float, fmt: String = "%.2f",
+                       onChange: (Float) -> Unit): View {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(6), dp(6), dp(6), dp(2))
+        }
+        val head = TextView(this).apply {
+            text = title + ": " + String.format(Locale.US, fmt, value)
+            textSize = 14f; setTextColor(0xFF222222.toInt())
+        }
+        val sb = SeekBar(this)
+        sb.max = 1000
+        sb.progress = (((value - lo) / (hi - lo)) * 1000f).toInt().coerceIn(0, 1000)
+        sb.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) {
+                val v = lo + (hi - lo) * p / 1000f
+                head.text = title + ": " + String.format(Locale.US, fmt, v)
+                if (fromUser) onChange(v)
+            }
+            override fun onStartTrackingTouch(s: SeekBar?) {}
+            override fun onStopTrackingTouch(s: SeekBar?) {}
+        })
+        box.addView(head)
+        box.addView(sb)
+        return box
+    }
+
+    private fun chips(labels: List<String>, selected: Int, cols: Int, tf: ((Int) -> Typeface)?,
+                      onPick: (Int) -> Unit): View {
+        val grid = GridLayout(this).apply { columnCount = cols }
+        val btns = ArrayList<TextView>()
+        var sel = selected
+        fun style() {
+            btns.forEachIndexed { i, b ->
+                val on = i == sel
+                b.background = roundBg(if (on) BLUE else LIGHT, 14f)
+                b.setTextColor(if (on) Color.WHITE else 0xFF222222.toInt())
+            }
+        }
+        labels.forEachIndexed { i, s ->
+            val b = TextView(this).apply {
+                text = s; gravity = Gravity.CENTER; textSize = 15f
+                setPadding(dp(6), dp(14), dp(6), dp(14))
+                if (tf != null) typeface = tf(i)
+                layoutParams = GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED, 1f),
+                    GridLayout.spec(GridLayout.UNDEFINED, 1f)).apply {
+                    width = 0
+                    setMargins(dp(4), dp(4), dp(4), dp(4))
+                }
+                setOnClickListener { sel = i; style(); onPick(i) }
+            }
+            btns.add(b)
+            grid.addView(b)
+        }
+        style()
+        return grid
+    }
+
+    private fun colorPicker(title: String, value: Int, onPick: (Int) -> Unit): View {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4), dp(8), dp(4), dp(4)) }
+        box.addView(label(title))
+        var cur = value
+        val hex = EditText(this)
+        hex.setText(String.format(Locale.US, "#%06X", cur and 0xFFFFFF))
+        hex.textSize = 14f
+        hex.setSingleLine()
+        val dots = ArrayList<View>()
+        fun ring() {
+            dots.forEachIndexed { i, d ->
+                val sel = Opts.PALETTE[i] == cur
+                (d.background as GradientDrawable).setStroke(dp(if (sel) 3 else 1), if (sel) BLUE else 0x33000000)
+            }
+        }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        Opts.PALETTE.forEachIndexed { i, col ->
+            val d = View(this)
+            d.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(col) }
+            d.setOnClickListener {
+                cur = col
+                hex.setText(String.format(Locale.US, "#%06X", col and 0xFFFFFF))
+                ring()
+                onPick(col)
+            }
+            dots.add(d)
+            row.addView(d, LinearLayout.LayoutParams(dp(38), dp(38)).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
+        }
+        ring()
+        box.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) })
+        hex.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) {
+                val t = s?.toString() ?: return
+                if (t.length == 7 && t[0] == '#') {
+                    try {
+                        val col = Color.parseColor(t)
+                        cur = col
+                        ring()
+                        onPick(col)
+                    } catch (e: Exception) { }
+                }
+            }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+        box.addView(hex)
+        return box
+    }
+}

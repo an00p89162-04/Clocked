@@ -1,35 +1,105 @@
 package com.example.liveclockwalls
 
 import android.app.Activity
-import android.app.WallpaperManager
-import android.content.ActivityNotFoundException
-import android.content.ComponentName
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.view.Gravity
+import android.view.View
 import android.widget.*
+import java.io.File
+import java.io.FileOutputStream
 
 class MainActivity : Activity() {
+    private var curCat = "All"
+    private var pendingDir: File? = null
+    private val REQ_BG = 11
+    private val REQ_FG = 12
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Fonts.init(this)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        build()
+    }
+
+    private fun roundBg(color: Int, r: Int) = GradientDrawable().apply {
+        setColor(color); cornerRadius = dp(r).toFloat()
+    }
+
+    private fun build() {
         val walls = Walls.all(this)
-        val dp = resources.displayMetrics.density
-        val pad = (12 * dp).toInt()
-        val margin = (4 * dp).toInt()
-        val colW = (resources.displayMetrics.widthPixels - 2 * pad - 4 * margin) / 2
         val is24 = DateFormat.is24HourFormat(this)
+        val pad = dp(12)
+        val margin = dp(4)
+        val colW = (resources.displayMetrics.widthPixels - 2 * pad - 4 * margin) / 2
 
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, pad) }
-        root.addView(TextView(this).apply { text = "Live Clock Walls"; textSize = 24f; setPadding(margin, pad, margin, margin) })
-        root.addView(TextView(this).apply { text = "Tap a wallpaper, then choose Home / Lock screen"; setPadding(margin, 0, margin, pad) })
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+            setBackgroundColor(0xFFF8F8FF.toInt())
+        }
 
+        // header
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        header.addView(TextView(this).apply {
+            text = "Live Clock Walls"; textSize = 24f; setTextColor(0xFF1A1F3C.toInt())
+            setPadding(margin, dp(8), margin, dp(8))
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        header.addView(TextView(this).apply {
+            text = "+ My photo"; textSize = 14f; setTextColor(Color.WHITE)
+            setPadding(dp(14), dp(8), dp(14), dp(8)); background = roundBg(0xFF485A91.toInt(), 20)
+            setOnClickListener { pickImage(REQ_BG) }
+        })
+        root.addView(header)
+
+        // categories
+        val cats = listOf("All", "Favs") + walls.map { it.cat }.distinct()
+        val catScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+        val catRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(6), 0, dp(6)) }
+        cats.forEach { cat ->
+            val on = cat == curCat
+            catRow.addView(TextView(this).apply {
+                text = cat; textSize = 14f
+                setTextColor(if (on) Color.WHITE else 0xFF222222.toInt())
+                background = roundBg(if (on) 0xFF485A91.toInt() else 0xFFE3E3EE.toInt(), 18)
+                setPadding(dp(16), dp(8), dp(16), dp(8))
+                setOnClickListener { curCat = cat; build() }
+            }, LinearLayout.LayoutParams(-2, -2).apply { setMargins(margin, 0, margin, 0) })
+        }
+        catScroll.addView(catRow)
+        root.addView(catScroll)
+
+        // grid
+        val shown = walls.filter {
+            when (curCat) {
+                "All" -> true
+                "Favs" -> Prefs.isFav(this, it.id)
+                else -> it.cat == curCat
+            }
+        }
+        if (shown.isEmpty()) {
+            root.addView(TextView(this).apply {
+                text = if (curCat == "Mine") "Tap \"+ My photo\" to add your own wallpaper." else "Nothing here yet."
+                setPadding(margin, dp(24), margin, dp(24))
+            })
+        }
         val grid = GridLayout(this).apply { columnCount = 2 }
-        walls.forEachIndexed { i, wall ->
+        shown.forEach { wall ->
             val bmp = Bitmap.createBitmap(270, 480, Bitmap.Config.ARGB_8888)
-            Renderer.render(Canvas(bmp), 270, 480, wall, is24)
+            Scene().draw(Canvas(bmp), 270, 480, wall, Prefs.loadCfg(this, wall), is24, 0f, 0f)
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutParams = GridLayout.LayoutParams().apply { width = colW; setMargins(margin, margin, margin, margin) }
@@ -38,23 +108,79 @@ class MainActivity : Activity() {
                 setImageBitmap(bmp)
                 scaleType = ImageView.ScaleType.FIT_XY
                 layoutParams = LinearLayout.LayoutParams(colW, colW * 16 / 9)
-                setOnClickListener { apply(i) }
+                setOnClickListener {
+                    startActivity(Intent(this@MainActivity, EditorActivity::class.java).putExtra("id", wall.id))
+                }
+                if (wall.own) setOnLongClickListener { confirmDelete(wall); true }
             })
-            cell.addView(TextView(this).apply { text = wall.name; gravity = Gravity.CENTER; setPadding(0, margin, 0, margin) })
+            cell.addView(TextView(this).apply {
+                text = (if (Prefs.isFav(this@MainActivity, wall.id)) "\u2665 " else "") + wall.name
+                gravity = Gravity.CENTER; setPadding(0, margin, 0, margin)
+            })
             grid.addView(cell)
         }
         root.addView(grid)
         setContentView(ScrollView(this).apply { addView(root) })
     }
 
-    private fun apply(index: Int) {
-        getSharedPreferences("prefs", MODE_PRIVATE).edit().putInt("wall", index).apply()
-        val component = ComponentName(this, ClockWallpaperService::class.java)
-        try {
-            startActivity(Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-                .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, component))
-        } catch (e: ActivityNotFoundException) {
-            startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
+    private fun confirmDelete(wall: Wall) {
+        AlertDialog.Builder(this).setTitle("Delete " + wall.name + "?")
+            .setPositiveButton("Delete") { _, _ ->
+                wall.dir?.deleteRecursively()
+                Walls.invalidate()
+                build()
+            }
+            .setNegativeButton("Cancel", null).show()
+    }
+
+    private fun pickImage(req: Int) {
+        val i = Intent(Intent.ACTION_GET_CONTENT).apply {
+            type = "image/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+        startActivityForResult(i, req)
+    }
+
+    private fun decodeUri(uri: Uri, maxSide: Int): Bitmap? {
+        return try {
+            val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, o) }
+            var s = 1
+            while (maxOf(o.outWidth, o.outHeight) / s > maxSide) s *= 2
+            val o2 = BitmapFactory.Options().apply { inSampleSize = s }
+            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, o2) }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) return
+        if (requestCode == REQ_BG) {
+            val bmp = decodeUri(uri, 2000)
+            if (bmp == null) { Toast.makeText(this, "Could not open that image", Toast.LENGTH_SHORT).show(); return }
+            val dir = File(File(filesDir, "mine"), System.currentTimeMillis().toString())
+            dir.mkdirs()
+            FileOutputStream(File(dir, "bg.jpg")).use { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+            pendingDir = dir
+            Walls.invalidate()
+            AlertDialog.Builder(this)
+                .setTitle("Depth effect (optional)")
+                .setMessage("To put the clock BEHIND your subject, pick a transparent PNG cut-out of the same photo (background removed, same framing).")
+                .setPositiveButton("Choose PNG") { _, _ -> pickImage(REQ_FG) }
+                .setNegativeButton("Skip") { _, _ -> curCat = "Mine"; build() }
+                .show()
+        } else if (requestCode == REQ_FG) {
+            val dir = pendingDir
+            val bmp = decodeUri(uri, 2000)
+            if (dir != null && bmp != null) {
+                FileOutputStream(File(dir, "subject.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                Walls.invalidate()
+            }
+            curCat = "Mine"
+            build()
         }
     }
 }
