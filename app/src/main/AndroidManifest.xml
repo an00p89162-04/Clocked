@@ -4,7 +4,9 @@
     <uses-feature android:name="android.software.live_wallpaper" android:required="true" />
 
     <application
-        android:label="Live Clock Walls"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="Clocked"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity android:name=".MainActivity" android:exported="true">
@@ -22,7 +24,7 @@
         <service
             android:name=".ClockWallpaperService"
             android:exported="true"
-            android:label="Live Clock Walls"
+            android:label="Clocked"
             android:permission="android.permission.BIND_WALLPAPER">
             <intent-filter>
                 <action android:name="android.service.wallpaper.WallpaperService" />

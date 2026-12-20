@@ -55,7 +55,7 @@ class MainActivity : Activity() {
         // header
         val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         header.addView(TextView(this).apply {
-            text = "Live Clock Walls"; textSize = 24f; setTextColor(0xFF1A1F3C.toInt())
+            text = "Clocked"; textSize = 24f; setTextColor(0xFF1A1F3C.toInt())
             setPadding(margin, dp(8), margin, dp(8))
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         header.addView(TextView(this).apply {
