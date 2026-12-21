@@ -335,11 +335,13 @@ class EditorActivity : Activity() {
         sb.max = n
         sb.progress = Math.round((value - lo) / step).coerceIn(0, n)
         // thick track + big round thumb
-        val track = GradientDrawable().apply { setColor(0xFFC9CCD6.toInt()); cornerRadius = dp(4).toFloat(); setSize(dp(200), dp(8)) }
-        val prog = GradientDrawable().apply { setColor(0xFF00897B.toInt()); cornerRadius = dp(4).toFloat(); setSize(dp(200), dp(8)) }
+        // Slim fixed-height track (8dp) centred vertically; the thumb does not control its thickness
+        val track = GradientDrawable().apply { setColor(0xFFC9CCD6.toInt()); cornerRadius = dp(4).toFloat() }
+        val prog = GradientDrawable().apply { setColor(0xFF00897B.toInt()); cornerRadius = dp(4).toFloat() }
         val layers = android.graphics.drawable.LayerDrawable(arrayOf(
             track, android.graphics.drawable.ClipDrawable(prog, Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL)))
         layers.setId(0, android.R.id.background); layers.setId(1, android.R.id.progress)
+        for (i in 0..1) { layers.setLayerGravity(i, Gravity.CENTER_VERTICAL); layers.setLayerHeight(i, dp(8)) }
         sb.progressDrawable = layers
         sb.splitTrack = false
         sb.thumb = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF00897B.toInt()); setSize(dp(24), dp(24)) }

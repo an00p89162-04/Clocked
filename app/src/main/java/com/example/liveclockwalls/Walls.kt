@@ -154,121 +154,6 @@ object Walls {
     // ---------- built-in wallpapers (original art, drawn in code) ----------
     private val builtIn: List<Wall> by lazy {
         listOf(
-            Wall("man", "Man Silhouette", "Minimal", 0.10f, mk(Fonts.idx("font79.otf"), 0xFFFFE8C8.toInt(), 0xFFFFA040.toInt()),
-                bg = { c, w, h -> gradient(c, w, h, 0xFFF59A3C.toInt(), 0xFF0A0A0A.toInt()) },
-                subject = { c, w, h -> person(c, w / 2f, h * 0.92f, h * 0.55f, 0xFF050505.toInt()) }),
-
-            Wall("boy", "Alone Boy", "Minimal", 0.08f, mk(Fonts.idx("font49.otf"), 0xFFFFFFFF.toInt(), 0xFFBFE0FF.toInt()),
-                bg = { c, w, h ->
-                    val hz = h * 0.62f
-                    val sky = Paint().apply {
-                        shader = LinearGradient(0f, 0f, 0f, hz, 0xFF0B4F9E.toInt(), 0xFF8EC5F0.toInt(), Shader.TileMode.CLAMP)
-                    }
-                    c.drawRect(0f, 0f, w.toFloat(), hz, sky)
-                    val sea = Paint().apply {
-                        shader = LinearGradient(0f, hz, 0f, h.toFloat(), 0xFF1C6AB5.toInt(), 0xFF021B3A.toInt(), Shader.TileMode.CLAMP)
-                    }
-                    c.drawRect(0f, hz, w.toFloat(), h.toFloat(), sea)
-                    glow(c, w * 0.2f, h * 0.30f, w * 0.5f, 0x55FFFFFF)
-                    glow(c, w * 0.8f, h * 0.42f, w * 0.45f, 0x44FFFFFF)
-                },
-                subject = { c, w, h ->
-                    val base = h * 0.66f
-                    person(c, w / 2f, base, h * 0.30f, 0xFF031225.toInt())
-                    c.save()
-                    c.translate(0f, base); c.scale(1f, -1f); c.translate(0f, -base)
-                    person(c, w / 2f, base, h * 0.30f, 0x55031225)
-                    c.restore()
-                }),
-
-            Wall("red", "Bold Red", "Minimal", 0.20f, mk(Fonts.idx("font56.otf"), 0xFFFFFFFF.toInt(), 0xFF3B0010.toInt()),
-                bg = { c, w, h -> gradient(c, w, h, 0xFFFF0A54.toInt(), 0xFF6B0020.toInt()) }),
-
-            Wall("peak", "Mountain Peak", "Nature", 0.18f, mk(Fonts.idx("font79.otf"), 0xFFFFFFFF.toInt(), 0xFFFFD1DC.toInt(), 2),
-                bg = { c, w, h -> gradient(c, w, h, 0xFF1E3C72.toInt(), 0xFFF7A8B8.toInt()) },
-                subject = { c, w, h ->
-                    val path = Path().apply {
-                        moveTo(0f, h * 0.75f); lineTo(w * 0.3f, h * 0.42f); lineTo(w * 0.5f, h * 0.6f)
-                        lineTo(w * 0.75f, h * 0.27f); lineTo(w.toFloat(), h * 0.7f)
-                        lineTo(w.toFloat(), h.toFloat()); lineTo(0f, h.toFloat()); close()
-                    }
-                    c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0B1426.toInt() })
-                }),
-
-            Wall("pines", "Pine Forest", "Nature", 0.10f, mk(Fonts.idx("font49.otf"), 0xFFE9FFF3.toInt(), 0xFFFFC857.toInt()),
-                bg = { c, w, h ->
-                    gradient(c, w, h, 0xFF0F2027.toInt(), 0xFF2C5364.toInt())
-                    glow(c, w * 0.5f, h * 0.62f, w * 0.7f, 0xAAFFC857.toInt())
-                },
-                subject = { c, w, h ->
-                    pines(c, w, h * 0.78f, 10, h * 0.24f, 0xFF14313A.toInt(), 5)
-                    pines(c, w, h * 0.90f, 6, h * 0.32f, 0xFF06141A.toInt(), 9)
-                }),
-
-            Wall("bird", "Twilight Bird", "Nature", 0.12f, mk(Fonts.idx("font79.otf"), 0xFFFFD36E.toInt(), 0xFFFF9A3C.toInt(), 2),
-                bg = { c, w, h ->
-                    gradient(c, w, h, 0xFF0C1A24.toInt(), 0xFF24415A.toInt())
-                    glow(c, w * 0.5f, h * 0.55f, w * 0.9f, 0x99F2A33A.toInt())
-                },
-                subject = { c, w, h ->
-                    val br = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        color = 0xFF050A0F.toInt(); strokeWidth = h * 0.012f; style = Paint.Style.STROKE
-                    }
-                    c.drawLine(0f, h * 0.745f, w.toFloat(), h * 0.70f, br)
-                    bird(c, w * 0.52f, h * 0.675f, w * 0.10f)
-                }),
-
-            Wall("moon", "Moon", "Space", 0.10f, mk(Fonts.idx("font168.otf"), 0xFFCCCCCC.toInt(), 0xFF999999.toInt()),
-                bg = { c, w, h ->
-                    c.drawColor(Color.BLACK)
-                    val rnd = Random(7)
-                    val sp = Paint().apply { color = Color.WHITE }
-                    repeat(90) { c.drawCircle(rnd.nextFloat() * w, rnd.nextFloat() * h, 1f + rnd.nextFloat() * 2f, sp) }
-                },
-                subject = { c, w, h ->
-                    val cx = w * 0.7f; val cy = h * 0.66f; val r = w * 0.6f
-                    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        shader = RadialGradient(cx - r * 0.3f, cy - r * 0.3f, r * 1.3f,
-                            intArrayOf(0xFFE0E0E0.toInt(), 0xFF6E6E6E.toInt(), 0xFF111111.toInt()),
-                            floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP)
-                    }
-                    c.drawCircle(cx, cy, r, paint)
-                }),
-
-            Wall("astro", "Astronaut", "Space", 0.10f, mk(Fonts.idx("font79.otf"), 0xFF2A1A1A.toInt(), 0xFF6B2D2D.toInt()),
-                bg = { c, w, h ->
-                    gradient(c, w, h, 0xFFE8B08A.toInt(), 0xFF4A3A3A.toInt())
-                    glow(c, w * 0.5f, h * 0.55f, w * 0.55f, 0x66FFF1DC)
-                },
-                subject = { c, w, h ->
-                    val hill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF171011.toInt() }
-                    val path = Path().apply {
-                        moveTo(0f, h * 0.88f); quadTo(w * 0.5f, h * 0.80f, w.toFloat(), h * 0.90f)
-                        lineTo(w.toFloat(), h.toFloat()); lineTo(0f, h.toFloat()); close()
-                    }
-                    astronaut(c, w / 2f, h * 0.89f, h * 0.30f)
-                    c.drawPath(path, hill)
-                }),
-
-            Wall("sky", "Skyscraper", "City", 0.10f, mk(Fonts.idx("font49.otf"), 0xFFFFFFFF.toInt(), 0xFF9AD0FF.toInt()),
-                bg = { c, w, h -> gradient(c, w, h, 0xFF0A74DA.toInt(), 0xFF0A1A33.toInt()) },
-                subject = { c, w, h ->
-                    val body = Paint().apply { color = 0xFF0D1B2A.toInt() }
-                    val win = Paint().apply { color = 0xFF2E6F95.toInt() }
-                    fun tower(x: Float, width: Float, top: Float) {
-                        c.drawRect(x, top, x + width, h.toFloat(), body)
-                        var y = top + 20f
-                        while (y < h - 30f) {
-                            var x2 = x + 12f
-                            while (x2 < x + width - 20f) { c.drawRect(x2, y, x2 + 14f, y + 22f, win); x2 += 30f }
-                            y += 44f
-                        }
-                    }
-                    tower(w * 0.05f, w * 0.28f, h * 0.62f)
-                    tower(w * 0.62f, w * 0.33f, h * 0.55f)
-                    tower(w * 0.30f, w * 0.34f, h * 0.38f)
-                }),
-
             Wall("night", "Night City", "City", 0.10f, mk(Fonts.idx("font133.ttf"), 0xFFFFE0F5.toInt(), 0xFFFF80C8.toInt(), 2),
                 bg = { c, w, h ->
                     gradient(c, w, h, 0xFF0B0B2B.toInt(), 0xFFB0408A.toInt())
@@ -321,7 +206,7 @@ object Walls {
         dt.size = f("dateSize", 1.0); dt.dx = f("dateDx", 0.0); dt.dy = f("dateDy", 0.0)
         dt.spacing = f("dateSpacing", 0.05)
         c.text.font = clk.font; c.text.c1 = clk.c1
-        c.parWallOn = true; c.parTextOn = true   // depth + parallax on by default
+        c.parWallOn = false; c.parTextOn = false   // parallax off by default (depth cut-out still works)
         c
     }
 
