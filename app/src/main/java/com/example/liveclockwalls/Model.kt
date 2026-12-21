@@ -32,7 +32,26 @@ object Fonts {
         "PressStart2P-Regular.ttf", "PermanentMarker-Regular.ttf", "SpecialElite-Regular.ttf", "Pacifico-Regular.ttf",
         "Bangers-Regular.ttf", "Righteous-Regular.ttf", "RubikDirt-Regular.ttf", "RubikGlitch-Regular.ttf",
         "RussoOne-Regular.ttf", "AbrilFatface-Regular.ttf", "FasterOne-Regular.ttf", "Audiowide-Regular.ttf",
-        "MetalMania-Regular.ttf", "RubikWetPaint-Regular.ttf", "BowlbyOneSC-Regular.ttf"
+        "MetalMania-Regular.ttf", "RubikWetPaint-Regular.ttf", "BowlbyOneSC-Regular.ttf",
+        // ---- Lock-screen clock styles 01-52 (appended so saved font indices stay valid) ----
+        "Sarpanch-Black.ttf", "Saira-Black.ttf", "Limelight-Regular.ttf",
+        "BigShouldersInline-Black.ttf", "Anybody-BlackItalic.ttf", "Nunito-Black.ttf",
+        "Fredoka-Bold.ttf", "SedgwickAveDisplay-Regular.ttf", "TitanOne-Regular.ttf",
+        "Tomorrow-Regular.ttf", "Poppins-ExtraBold.ttf", "Marcellus-Regular.ttf",
+        "PoiretOne-Regular.ttf", "DSEG7Classic-Bold.ttf", "DSEG7Modern-Bold.ttf",
+        "Doto-Black.ttf", "RubikWetPaint-Regular.ttf", "BrunoAce-Regular.ttf",
+        "LexendZetta-Black.ttf", "Jura-Light.ttf", "SairaStencilOne-Regular.ttf",
+        "Anton-Regular.ttf", "Baloo2-ExtraBold.ttf", "LilitaOne-Regular.ttf",
+        "BlackOpsOne-Regular.ttf", "Sarpanch-Black.ttf", "Monoton-Regular.ttf",
+        "AllertaStencil-Regular.ttf", "Fredoka-Medium.ttf", "BodoniModa-Regular.ttf",
+        "Quantico-Bold.ttf", "Jura-Medium.ttf", "Genos-Medium.ttf",
+        "Syncopate-Regular.ttf", "BungeeOutline-Regular.ttf", "Silkscreen-Bold.ttf",
+        "Doto-Black.ttf", "Saira-BlackItalic.ttf", "Exo2-BlackItalic.ttf",
+        "Goldman-Bold.ttf", "Montserrat-BlackItalic.ttf", "RacingSansOne-Regular.ttf",
+        "Anybody-BlackItalic.ttf", "Oswald-Bold.ttf", "ChakraPetch-Bold.ttf",
+        "BigShouldersStencil-Black.ttf", "BlackOpsOne-Regular.ttf", "BigShouldersDisplay-Black.ttf",
+        "Antonio-Bold.ttf", "Oxanium-ExtraBold.ttf", "Tomorrow-ExtraBold.ttf",
+        "Bungee-Regular.ttf"
     )
     val names = listOf(
         "Bebas Neue", "Anton", "Staatliches", "Bungee",
@@ -40,7 +59,25 @@ object Fonts {
         "Pixel", "Marker", "Typewriter", "Pacifico",
         "Bangers", "Righteous", "Rubik Dirt", "Glitch",
         "Russo One", "Abril Fatface", "Faster One", "Audiowide",
-        "Metal Mania", "Wet Paint", "Bowlby"
+        "Metal Mania", "Wet Paint", "Bowlby",
+        "01. Angular Cut", "02. Angular Cut", "03. Art Deco",
+        "04. Athletic Outline", "05. Blade Cut", "06. Bold Rounded",
+        "07. Bold Rounded", "08. Brush Stroke", "09. Bubble Dot",
+        "10. Circuit", "11. Curve Modern", "12. Deco Curve",
+        "13. Deco Luxe", "14. Digital Seven", "15. Digital Seven",
+        "16. Dot Matrix", "17. Drip Paint", "18. Evo Round",
+        "19. Extended Wide", "20. Futurist Line", "21. Geometric Split",
+        "22. Grunge Bold", "23. Heart Round", "24. Heart Round",
+        "25. Industrial", "26. Industrial", "27. Line Art",
+        "28. Minimal Cut", "29. Minimal Round", "30. Modern Serif",
+        "31. Mono Square", "32. Neon Tube", "33. Neon Tube",
+        "34. Outline Mono", "35. Outline Split", "36. Pixel Block",
+        "37. Pixel Grid", "38. Slash Cut", "39. Slashcut",
+        "40. Soft Square", "41. Speed Italic", "42. Speed Italic",
+        "43. Split Block", "44. Sport Block", "45. Square Round",
+        "46. Stencil", "47. Stencil", "48. Tall Condensed",
+        "49. Tall Condensed", "50. Techno Block", "51. Techno Square",
+        "52. Varsity Block"
     )
     private val cache = HashMap<Int, Typeface>()
     private var appCtx: Context? = null
