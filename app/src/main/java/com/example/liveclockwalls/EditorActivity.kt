@@ -156,36 +156,29 @@ class EditorActivity : Activity() {
     }
 
     private fun doApply(which: Int) {   // 0 lock, 1 home, 2 both
-        val sp = Prefs.sp(this)
-        val prev = sp.getString("active", null)
-        val ed = sp.edit()
-        // keep the other screen on what it showed before
-        if (sp.getString("active_home", null) == null && prev != null) ed.putString("active_home", prev)
-        if (sp.getString("active_lock", null) == null && prev != null) ed.putString("active_lock", prev)
-        if (which == 0 || which == 2) ed.putString("active_lock", wall.id)
-        if (which == 1 || which == 2) ed.putString("active_home", wall.id)
-        ed.putString("active", wall.id).apply()
-        val wm = WallpaperManager.getInstance(this)
-        fun isOurs(flag: Int): Boolean {
-            val info = try {
-                if (android.os.Build.VERSION.SDK_INT >= 34) wm.getWallpaperInfo(flag) else wm.wallpaperInfo
-            } catch (e: Throwable) { null }
-            return info?.packageName == packageName
+        val ed = Prefs.sp(this).edit()
+        ed.putString("active", wall.id)
+        val cls = when (which) {
+            0 -> { ed.putString("active_lock", wall.id); ClockLockService::class.java }
+            1 -> { ed.putString("active_home", wall.id); ClockHomeService::class.java }
+            else -> { ed.putString("active_both", wall.id); ClockWallpaperService::class.java }
         }
-        val needLock = which != 1 && !isOurs(WallpaperManager.FLAG_LOCK)
-        val needHome = which != 0 && !isOurs(WallpaperManager.FLAG_SYSTEM)
-        if (needLock || needHome) {
-            val where = when (which) { 0 -> "Lock screen"; 1 -> "Home screen"; else -> "Home screen & Lock screen" }
-            android.widget.Toast.makeText(this, "On the next screen choose: $where", android.widget.Toast.LENGTH_LONG).show()
-            val component = ComponentName(this, ClockWallpaperService::class.java)
-            try {
-                startActivity(Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-                    .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, component))
-            } catch (e: ActivityNotFoundException) {
-                startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
-            }
-        } else {
+        ed.apply()
+        val wm = WallpaperManager.getInstance(this)
+        val info = try { wm.wallpaperInfo } catch (e: Throwable) { null }
+        val alreadyThere = which == 2 && info?.component?.className == cls.name
+        if (alreadyThere) {
             android.widget.Toast.makeText(this, "Applied", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        val where = when (which) { 0 -> "Lock screen"; 1 -> "Home screen"; else -> "Home screen & Lock screen" }
+        android.widget.Toast.makeText(this, "On the next screen choose: $where", android.widget.Toast.LENGTH_LONG).show()
+        val component = ComponentName(this, cls)
+        try {
+            startActivity(Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, component))
+        } catch (ex: ActivityNotFoundException) {
+            startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
         }
     }
 
