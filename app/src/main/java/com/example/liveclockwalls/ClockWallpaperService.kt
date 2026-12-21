@@ -20,7 +20,7 @@ class ClockWallpaperService : WallpaperService() {
         private var visible = false
 
         private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == "active" || key == "cfg_" + (wall?.id ?: "")) {
+            if (key == "active" || key == "active_home" || key == "active_lock" || key == "cfg_" + (wall?.id ?: "")) {
                 reload()
                 drawFrame()
                 schedule()
@@ -30,7 +30,14 @@ class ClockWallpaperService : WallpaperService() {
         private val tick = Runnable { drawFrame(); schedule() }
 
         private fun reload() {
-            val w = Walls.find(applicationContext, prefs.getString("active", null))
+            val flags = if (android.os.Build.VERSION.SDK_INT >= 34 && !isPreview)
+                try { wallpaperFlags } catch (e: Throwable) { 0 } else 0
+            val key = when {
+                flags and android.app.WallpaperManager.FLAG_LOCK != 0 && flags and android.app.WallpaperManager.FLAG_SYSTEM == 0 -> "active_lock"
+                flags and android.app.WallpaperManager.FLAG_SYSTEM != 0 && flags and android.app.WallpaperManager.FLAG_LOCK == 0 -> "active_home"
+                else -> "active"
+            }
+            val w = Walls.find(applicationContext, prefs.getString(key, null) ?: prefs.getString("active", null))
             wall = w
             cfg = Prefs.loadCfg(applicationContext, w)
             updateSensor()
