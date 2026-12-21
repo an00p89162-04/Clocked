@@ -307,6 +307,7 @@ class Scene {
         val blockH = adv * (lines.size - 1) + base
         c.save()
         c.rotate(L.rot, cx, top + blockH / 2f)
+        if (L.stretch != 1f) c.scale(L.stretch, 1f, cx, top + blockH / 2f)
         var y = top + base
         for (ln in lines) {
             var lw = 0f

@@ -35,8 +35,8 @@ class EditorActivity : Activity() {
     private val mainNames = listOf("Clock", "Date", "Text", "Effects", "Parallax", "Colorize")
 
     private fun subNames(m: Int): List<String> = when (m) {
-        0, 1 -> listOf("Format", "Typography", "Colors", "Position")
-        2 -> listOf("Content", "Typography", "Colors", "Position")
+        0, 1 -> listOf("Format", "Typography", "Colors", "Position", "Transform")
+        2 -> listOf("Content", "Typography", "Colors", "Position", "Transform")
         3 -> listOf("Type", "Properties", "Appearance")
         4 -> listOf("Clock, Date & Text", "Wallpaper")
         else -> listOf("Adjustment")
@@ -243,11 +243,14 @@ class EditorActivity : Activity() {
                 }
                 add(slider("Opacity", 0f, 1f, L.alpha) { L.alpha = it; changed() })
             }
-            else -> {
+            3 -> {
                 add(slider("Position X", -0.5f, 0.5f, L.dx) { L.dx = it; changed() })
                 add(slider("Position Y", -0.5f, 0.5f, L.dy) { L.dy = it; changed() })
-                add(slider("Rotation", -180f, 180f, L.rot, "%.0f") { L.rot = it; changed() })
                 add(slider("Scale", 0.3f, 2.5f, L.size) { L.size = it; changed() })
+            }
+            else -> {
+                add(slider("Rotation angle", -180f, 180f, L.rot, "%.0f") { L.rot = it; changed() })
+                add(slider("Horizontal stretch", 0.3f, 3f, L.stretch) { L.stretch = it; changed() })
             }
         }
     }
@@ -317,27 +320,60 @@ class EditorActivity : Activity() {
 
     private fun slider(title: String, lo: Float, hi: Float, value: Float, fmt: String = "%.2f",
                        onChange: (Float) -> Unit): View {
+        // One "unit" = the last displayed digit (0.01 for %.2f, 1 for %.0f)
+        val dec = fmt.substringAfter('.', "0").takeWhile { it.isDigit() }.toIntOrNull() ?: 0
+        var step = 1f
+        repeat(dec) { step /= 10f }
+        val n = Math.round((hi - lo) / step)
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(6), dp(6), dp(6), dp(2))
         }
         val head = TextView(this).apply {
-            text = title + ": " + String.format(Locale.US, fmt, value)
             textSize = 14f; setTextColor(0xFF222222.toInt())
         }
         val sb = SeekBar(this)
-        sb.max = 1000
-        sb.progress = (((value - lo) / (hi - lo)) * 1000f).toInt().coerceIn(0, 1000)
+        sb.max = n
+        sb.progress = Math.round((value - lo) / step).coerceIn(0, n)
+        // thick track + big round thumb
+        val track = GradientDrawable().apply { setColor(0xFFC9CCD6.toInt()); cornerRadius = dp(8).toFloat(); setSize(dp(200), dp(16)) }
+        val prog = GradientDrawable().apply { setColor(0xFF00897B.toInt()); cornerRadius = dp(8).toFloat(); setSize(dp(200), dp(16)) }
+        val layers = android.graphics.drawable.LayerDrawable(arrayOf(
+            track, android.graphics.drawable.ClipDrawable(prog, Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL)))
+        layers.setId(0, android.R.id.background); layers.setId(1, android.R.id.progress)
+        sb.progressDrawable = layers
+        sb.splitTrack = false
+        sb.thumb = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF00897B.toInt()); setSize(dp(32), dp(32)) }
+        sb.thumbOffset = 0
+        sb.setPadding(dp(14), dp(10), dp(14), dp(10))
+        fun valueAt(p: Int) = lo + p * step
+        fun showHead(p: Int) { head.text = title + ": " + String.format(Locale.US, fmt, valueAt(p)) }
+        showHead(sb.progress)
         sb.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) {
-                val v = lo + (hi - lo) * p / 1000f
-                head.text = title + ": " + String.format(Locale.US, fmt, v)
-                if (fromUser) onChange(v)
+                showHead(p)
+                if (fromUser) onChange(valueAt(p))
             }
             override fun onStartTrackingTouch(s: SeekBar?) {}
             override fun onStopTrackingTouch(s: SeekBar?) {}
         })
+        fun nudge(d: Int) {
+            val p = (sb.progress + d).coerceIn(0, n)
+            if (p == sb.progress) return
+            sb.progress = p
+            showHead(p)
+            onChange(valueAt(p))
+        }
+        fun stepBtn(t: String, d: Int) = TextView(this).apply {
+            text = t; textSize = 22f; gravity = Gravity.CENTER
+            setTextColor(Color.WHITE); background = roundBg(BLUE, 20f)
+            setOnClickListener { nudge(d) }
+        }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        row.addView(stepBtn("\u2212", -1), LinearLayout.LayoutParams(dp(40), dp(40)))
+        row.addView(sb, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(stepBtn("+", 1), LinearLayout.LayoutParams(dp(40), dp(40)))
         box.addView(head)
-        box.addView(sb)
+        box.addView(row)
         return box
     }
 
