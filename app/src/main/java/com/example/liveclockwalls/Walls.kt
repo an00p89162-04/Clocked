@@ -209,6 +209,7 @@ object Walls {
         dt.spacing = f("dateSpacing", 0.05)
         dt.fmt = j.optInt("dateFmt", 0); dt.rot = f("dateRot", 0.0); dt.skew = f("dateSkew", 0.0)
         dt.tiltX = f("dateTiltX", 0.0); dt.tiltY = f("dateTiltY", 0.0); dt.stretch = f("dateStretch", 1.0)
+        dt.anchor = j.optInt("dateAnchor", 0); dt.align = j.optInt("dateAlign", 0); dt.gap = f("dateGap", 0.012)
         dt.alpha = f("dateAlpha", 1.0); dt.front = j.optBoolean("dateFront", false)
         c.text.font = clk.font; c.text.c1 = clk.c1
         c.parWallOn = false; c.parTextOn = false   // parallax off by default (depth cut-out still works)

@@ -86,7 +86,7 @@ class EditorActivity : Activity() {
 
         // preview
         val ph = (resources.displayMetrics.heightPixels * 0.38f).toInt()
-        val pw = (ph * 9f / 19.5f).toInt()
+        val pw = (ph / Screen.ratio(this)).toInt()
         preview = PreviewView(this).apply { this.wall = this@EditorActivity.wall; this.cfg = this@EditorActivity.cfg }
         val holder = FrameLayout(this)
         holder.addView(preview, FrameLayout.LayoutParams(pw, ph, Gravity.CENTER))
@@ -242,6 +242,15 @@ class EditorActivity : Activity() {
                 add(slider("Opacity", 0f, 1f, L.alpha) { L.alpha = it; changed() })
             }
             3 -> {
+                if (isDate) {
+                    add(label("Attach to clock"))
+                    add(chips(listOf("Free", "Above", "Below", "Left", "Right"), L.anchor, 5, null) { L.anchor = it; changed() })
+                    run {
+                        add(label("Alignment with clock"))
+                        add(chips(listOf("Start", "Center", "End"), L.align + 1, 3, null) { L.align = it - 1; changed() })
+                        add(slider("Gap to clock", 0f, 0.1f, L.gap, "%.3f") { L.gap = it; changed() })
+                    }
+                }
                 add(toggle("Show over foreground", L.front) { L.front = it; changed() })
                 add(slider("Position X", -1f, 1f, L.dx) { L.dx = it; changed() })
                 add(slider("Position Y", -1f, 1f, L.dy) { L.dy = it; changed() })

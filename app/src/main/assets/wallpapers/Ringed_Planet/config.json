@@ -19,11 +19,13 @@
  "tiltY": 0,
  "dateSkew": 0,
  "dateTiltY": 0,
- "dateDy": 0.52,
+ "dateDy": 0,
  "tiltX": 0,
  "rot": 0,
  "dateFmt": 5,
  "dateRot": 0,
- "dateTiltX": 35,
- "dateFront": false
+ "dateTiltX": 0,
+ "dateFront": false,
+ "dateAnchor": 1,
+ "dateAlign": 0
 }

@@ -225,15 +225,18 @@ class Scene {
 
     private fun drawTexts(c: Canvas, w: Int, h: Int, wall: Wall, cfg: Cfg, now: Date, is24: Boolean,
                           ox: Float, oy: Float, front: Boolean) {
-        if (cfg.clock.on && cfg.clock.front == front) {
-            val lines = clockLines(cfg.clock, now, is24)
-            drawLayer(c, w, h, cfg.clock, lines, wall.clockTop, ox, oy, 0.42f * h / (lines.size * 0.95f))
+        val clockLines = if (cfg.clock.on) clockLines(cfg.clock, now, is24) else null
+        val clockCap = if (clockLines != null) 0.42f * h / (clockLines.size * 0.95f) else 0f
+        val clockBox = if (clockLines != null)
+            drawLayer(c, w, h, cfg.clock, clockLines, wall.clockTop, ox, oy, clockCap, null, true) else null
+        if (clockLines != null && cfg.clock.front == front) {
+            drawLayer(c, w, h, cfg.clock, clockLines, wall.clockTop, ox, oy, clockCap, null, false)
         }
         if (cfg.date.on && cfg.date.front == front) {
-            drawLayer(c, w, h, cfg.date, dateLines(cfg.date, now), wall.clockTop - 0.045f, ox, oy, h * 0.03f)
+            drawLayer(c, w, h, cfg.date, dateLines(cfg.date, now), wall.clockTop - 0.045f, ox, oy, h * 0.03f, clockBox, false)
         }
         if (cfg.text.on && cfg.text.front == front) {
-            drawLayer(c, w, h, cfg.text, textLines(cfg.text), 0.82f, ox, oy, h * 0.05f)
+            drawLayer(c, w, h, cfg.text, textLines(cfg.text), 0.82f, ox, oy, h * 0.05f, clockBox, false)
         }
     }
 
@@ -287,9 +290,12 @@ class Scene {
         val m = Matrix(); m.setPolyToPoly(src, 0, dst, 0, 4); return m
     }
 
+    /** Draws one text layer (or only measures it when [dry]); returns its ink box [l, t, r, b] on screen.
+     *  If the layer is attached to the clock ([ref] = clock box) it is placed above/below/beside it. */
     private fun drawLayer(c: Canvas, w: Int, h: Int, L: TextLayer, lines: List<List<Seg>>,
-                          topFrac: Float, ox: Float, oy: Float, cap: Float) {
-        if (lines.isEmpty()) return
+                          topFrac: Float, ox: Float, oy: Float, cap: Float,
+                          ref: FloatArray?, dry: Boolean): FloatArray {
+        if (lines.isEmpty()) return floatArrayOf(0f, 0f, 0f, 0f)
         val p = paint
         p.reset()
         p.isAntiAlias = true
@@ -318,14 +324,53 @@ class Scene {
         p.textSize = size
         val adv = advU * size
         val base = maxOf(0.8f, upU) * size
-        val cx = w / 2f + L.dx * w + ox
-        val top = topFrac * h + L.dy * h + oy
+        val wTxt = maxW * size / 100f * L.stretch
+        val inkHeight = adv * (lines.size - 1) + hU * size
+        val inkOff = base - upU * size              // block top -> ink top
+        var cx = w / 2f + L.dx * w + ox
+        var top = topFrac * h + L.dy * h + oy
         val blockH = adv * (lines.size - 1) + base
+        var pivotY = top + blockH / 2f
+        var rotA = L.rot
+        if (L.anchor != 0 && ref != null) {
+            val gap = L.gap * h
+            val rl = ref[0]; val rt = ref[1]; val rr = ref[2]; val rb = ref[3]
+            var cX: Float; var cY: Float
+            when (L.anchor) {
+                1, 2 -> {
+                    cX = when (L.align) { -1 -> rl + wTxt / 2f; 1 -> rr - wTxt / 2f; else -> (rl + rr) / 2f }
+                    cY = if (L.anchor == 1) rt - gap - inkHeight / 2f else rb + gap + inkHeight / 2f
+                }
+                else -> {
+                    cY = when (L.align) { -1 -> rt + wTxt / 2f; 1 -> rb - wTxt / 2f; else -> (rt + rb) / 2f }
+                    cX = if (L.anchor == 3) rl - gap - inkHeight / 2f else rr + gap + inkHeight / 2f
+                    rotA += if (L.anchor == 3) -90f else 90f
+                }
+            }
+            cx = cX + L.dx * w + ox
+            val cy = cY + L.dy * h + oy
+            top = cy - (inkOff + inkHeight / 2f)
+            pivotY = cy
+        }
+        // ink box after rotation (perspective ignored)
+        val hw = wTxt / 2f
+        val inkT = top + inkOff
+        val inkB = inkT + inkHeight
+        val rad = Math.toRadians(rotA.toDouble()); val cs = Math.cos(rad).toFloat(); val sn = Math.sin(rad).toFloat()
+        var bl = Float.MAX_VALUE; var bt = Float.MAX_VALUE; var br = -Float.MAX_VALUE; var bb = -Float.MAX_VALUE
+        for (k in 0 until 4) {
+            val px = if (k % 2 == 0) -hw else hw
+            val py = (if (k < 2) inkT else inkB) - pivotY
+            val rx = cx + px * cs - py * sn
+            val ry = pivotY + px * sn + py * cs
+            bl = minOf(bl, rx); br = maxOf(br, rx); bt = minOf(bt, ry); bb = maxOf(bb, ry)
+        }
+        if (dry) return floatArrayOf(bl, bt, br, bb)
         c.save()
-        c.rotate(L.rot, cx, top + blockH / 2f)
-        if (L.tiltX != 0f || L.tiltY != 0f) c.concat(perspective(cx, top + blockH / 2f, L.tiltX, L.tiltY, w.toFloat()))
-        if (L.stretch != 1f) c.scale(L.stretch, 1f, cx, top + blockH / 2f)
-        if (L.skew != 0f) { c.translate(cx, top + blockH / 2f); c.skew(L.skew, 0f); c.translate(-cx, -(top + blockH / 2f)) }
+        c.rotate(rotA, cx, pivotY)
+        if (L.tiltX != 0f || L.tiltY != 0f) c.concat(perspective(cx, pivotY, L.tiltX, L.tiltY, w.toFloat()))
+        if (L.stretch != 1f) c.scale(L.stretch, 1f, cx, pivotY)
+        if (L.skew != 0f) { c.translate(cx, pivotY); c.skew(L.skew, 0f); c.translate(-cx, -pivotY) }
         var y = top + base
         for (ln in lines) {
             var lw = 0f
@@ -358,5 +403,6 @@ class Scene {
             y += adv
         }
         c.restore()
+        return floatArrayOf(bl, bt, br, bb)
     }
 }

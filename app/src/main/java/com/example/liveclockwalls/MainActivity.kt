@@ -98,8 +98,9 @@ class MainActivity : Activity() {
         }
         val grid = GridLayout(this).apply { columnCount = 2 }
         shown.forEach { wall ->
-            val bmp = Bitmap.createBitmap(270, 480, Bitmap.Config.ARGB_8888)
-            Scene().draw(Canvas(bmp), 270, 480, wall, Prefs.loadCfg(this, wall), is24, 0f, 0f)
+            val th = (270 * Screen.ratio(this)).toInt()
+            val bmp = Bitmap.createBitmap(270, th, Bitmap.Config.ARGB_8888)
+            Scene().draw(Canvas(bmp), 270, th, wall, Prefs.loadCfg(this, wall), is24, 0f, 0f)
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutParams = GridLayout.LayoutParams().apply { width = colW; setMargins(margin, margin, margin, margin) }
@@ -107,7 +108,7 @@ class MainActivity : Activity() {
             cell.addView(ImageView(this).apply {
                 setImageBitmap(bmp)
                 scaleType = ImageView.ScaleType.FIT_XY
-                layoutParams = LinearLayout.LayoutParams(colW, colW * 16 / 9)
+                layoutParams = LinearLayout.LayoutParams(colW, (colW * Screen.ratio(this)).toInt())
                 setOnClickListener {
                     startActivity(Intent(this@MainActivity, EditorActivity::class.java).putExtra("id", wall.id))
                 }

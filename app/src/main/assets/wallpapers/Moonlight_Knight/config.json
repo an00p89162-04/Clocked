@@ -11,12 +11,12 @@
  "c2": "#BBD2FF",
  "dateColor": "#E8F0FF",
  "dateSize": 1.2,
- "dateDx": 0.0,
+ "dateDx": 0,
  "dateSpacing": 0.15,
  "fontFile": "font172.ttf",
  "dateFontFile": "font78.ttf",
  "dateRot": 0,
- "dateDy": 0.82,
+ "dateDy": 0,
  "tiltX": 0,
  "tiltY": 0,
  "rot": 0,
@@ -25,5 +25,7 @@
  "dateSkew": 0,
  "dateTiltX": 0,
  "dateTiltY": 0,
- "dateFront": true
+ "dateFront": false,
+ "dateAnchor": 1,
+ "dateAlign": 0
 }

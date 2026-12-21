@@ -199,7 +199,10 @@ class TextLayer(
     var stretch: Float = 1f,
     var skew: Float = 0f,
     var tiltX: Float = 0f,
-    var tiltY: Float = 0f
+    var tiltY: Float = 0f,
+    var anchor: Int = 0,      // 0 free, 1 above clock, 2 below, 3 left of clock, 4 right of clock
+    var align: Int = 0,       // -1 start, 0 centre, 1 end
+    var gap: Float = 0.012f
 ) {
     // Per part (0 = hours / whole text, 1 = minutes, 2 = seconds): glow and stroke. Thickness 0 = off.
     var glowC = intArrayOf(Color.WHITE, Color.WHITE, Color.WHITE)
@@ -214,6 +217,7 @@ class TextLayer(
         put("rot", rot.toDouble()); put("fmt", fmt); put("text", text); put("caps", caps); put("front", front); put("stretch", stretch.toDouble())
         put("glowC", org.json.JSONArray(glowC.toList())); put("glowS", org.json.JSONArray(glowS.map { it.toDouble() }))
         put("strokeC", org.json.JSONArray(strokeC.toList())); put("strokeS", org.json.JSONArray(strokeS.map { it.toDouble() }))
+        put("anchor", anchor); put("align", align); put("gap", gap.toDouble())
         put("skew", skew.toDouble()); put("tiltX", tiltX.toDouble()); put("tiltY", tiltY.toDouble())
     }
 
@@ -227,6 +231,7 @@ class TextLayer(
         j.optJSONArray("glowS")?.let { for (i in 0..2) glowS[i] = it.optDouble(i, glowS[i].toDouble()).toFloat() }
         j.optJSONArray("strokeC")?.let { for (i in 0..2) strokeC[i] = it.optInt(i, strokeC[i]) }
         j.optJSONArray("strokeS")?.let { for (i in 0..2) strokeS[i] = it.optDouble(i, strokeS[i].toDouble()).toFloat() }
+        anchor = j.optInt("anchor", anchor); align = j.optInt("align", align); gap = j.f("gap", gap)
         skew = j.f("skew", skew); tiltX = j.f("tiltX", tiltX); tiltY = j.f("tiltY", tiltY)
     }
 }
@@ -278,10 +283,20 @@ class Cfg {
         clock.on && Opts.CLOCK_FORMATS[clock.fmt.coerceIn(0, Opts.CLOCK_FORMATS.size - 1)].contains('s')
 }
 
+object Screen {
+    /** Real height/width of the device screen, so previews are cropped exactly like the wallpaper. */
+    fun ratio(c: Context): Float {
+        val dm = android.util.DisplayMetrics()
+        try { (c.getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager).defaultDisplay.getRealMetrics(dm) } catch (e: Exception) { }
+        val a = maxOf(dm.widthPixels, dm.heightPixels).toFloat(); val b = minOf(dm.widthPixels, dm.heightPixels).toFloat()
+        return if (b > 0f) (a / b).coerceIn(1.5f, 2.6f) else 2.0f
+    }
+}
+
 object Prefs {
     /** Bump this whenever the built-in styles/fonts change: older saved settings are then dropped
      *  once so the new defaults show up (saved settings store font indices, which would be stale). */
-    const val CFG_VER = 6
+    const val CFG_VER = 7
 
     fun sp(c: Context): SharedPreferences = c.getSharedPreferences("prefs", Context.MODE_PRIVATE)
 
