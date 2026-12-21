@@ -86,7 +86,7 @@ class EditorActivity : Activity() {
 
         // preview
         val ph = (resources.displayMetrics.heightPixels * 0.38f).toInt()
-        val pw = (ph / Screen.ratio(this)).toInt()
+        val pw = (ph / Screen.ratio(this@EditorActivity)).toInt()
         preview = PreviewView(this).apply { this.wall = this@EditorActivity.wall; this.cfg = this@EditorActivity.cfg }
         val holder = FrameLayout(this)
         holder.addView(preview, FrameLayout.LayoutParams(pw, ph, Gravity.CENTER))

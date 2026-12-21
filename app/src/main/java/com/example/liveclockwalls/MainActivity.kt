@@ -98,7 +98,7 @@ class MainActivity : Activity() {
         }
         val grid = GridLayout(this).apply { columnCount = 2 }
         shown.forEach { wall ->
-            val th = (270 * Screen.ratio(this)).toInt()
+            val th = (270 * Screen.ratio(this@MainActivity)).toInt()
             val bmp = Bitmap.createBitmap(270, th, Bitmap.Config.ARGB_8888)
             Scene().draw(Canvas(bmp), 270, th, wall, Prefs.loadCfg(this, wall), is24, 0f, 0f)
             val cell = LinearLayout(this).apply {
@@ -108,7 +108,7 @@ class MainActivity : Activity() {
             cell.addView(ImageView(this).apply {
                 setImageBitmap(bmp)
                 scaleType = ImageView.ScaleType.FIT_XY
-                layoutParams = LinearLayout.LayoutParams(colW, (colW * Screen.ratio(this)).toInt())
+                layoutParams = LinearLayout.LayoutParams(colW, (colW * Screen.ratio(this@MainActivity)).toInt())
                 setOnClickListener {
                     startActivity(Intent(this@MainActivity, EditorActivity::class.java).putExtra("id", wall.id))
                 }
