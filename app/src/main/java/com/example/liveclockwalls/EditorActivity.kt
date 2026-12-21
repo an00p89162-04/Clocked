@@ -10,6 +10,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.Editable
+import android.text.TextUtils
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
@@ -223,7 +224,7 @@ class EditorActivity : Activity() {
             }
             1 -> {
                 add(label("Font"))
-                add(chips(Fonts.names, L.font, 2, { Fonts.get(it) }) { L.font = it; changed() })
+                add(fontChips(L.font) { L.font = it; changed() })
                 add(slider("Letter spacing", -0.1f, 0.6f, L.spacing) { L.spacing = it; changed() })
                 if (!isDate) add(slider("Line spacing", 0.5f, 1.5f, L.lineGap) { L.lineGap = it; changed() })
                 if (!isClock) add(toggle("ALL CAPS", L.caps) { L.caps = it; changed() })
@@ -364,6 +365,45 @@ class EditorActivity : Activity() {
             }
             btns.add(b)
             grid.addView(b)
+        }
+        style()
+        return grid
+    }
+
+    /** Font grid: each chip shows a live "05:29" sample in that font (many are digit-only) and its name below. */
+    private fun fontChips(selected: Int, onPick: (Int) -> Unit): View {
+        val grid = GridLayout(this).apply { columnCount = 2 }
+        val cells = ArrayList<LinearLayout>()
+        var sel = selected
+        fun style() {
+            cells.forEachIndexed { i, c ->
+                val on = i == sel
+                c.background = roundBg(if (on) BLUE else LIGHT, 14f)
+                (c.getChildAt(0) as TextView).setTextColor(if (on) Color.WHITE else 0xFF222222.toInt())
+                (c.getChildAt(1) as TextView).setTextColor(if (on) 0xFFDDE6FF.toInt() else 0xFF666666.toInt())
+            }
+        }
+        Fonts.names.forEachIndexed { i, nm ->
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                setPadding(dp(6), dp(10), dp(6), dp(8))
+                layoutParams = GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED, 1f),
+                    GridLayout.spec(GridLayout.UNDEFINED, 1f)).apply {
+                    width = 0
+                    setMargins(dp(4), dp(4), dp(4), dp(4))
+                }
+                setOnClickListener { sel = i; style(); onPick(i) }
+            }
+            cell.addView(TextView(this).apply {
+                text = "05:29"; typeface = Fonts.get(i); textSize = 26f; gravity = Gravity.CENTER
+                setSingleLine(true); includeFontPadding = false
+            })
+            cell.addView(TextView(this).apply {
+                text = nm; textSize = 11f; gravity = Gravity.CENTER
+                setSingleLine(true); ellipsize = TextUtils.TruncateAt.END
+            })
+            cells.add(cell)
+            grid.addView(cell)
         }
         style()
         return grid

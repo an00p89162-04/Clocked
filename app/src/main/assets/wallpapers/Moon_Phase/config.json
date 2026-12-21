@@ -2,8 +2,6 @@
  "name": "Moon Phase",
  "cat": "Space",
  "clockTop": 0.27,
- "font": 71,
- "dateFont": 71,
  "fmt": 4,
  "size": 0.52,
  "dx": -0.315,
@@ -14,5 +12,7 @@
  "dateColor": "#F3EFE6",
  "dateSize": 0.78,
  "dateDx": -0.315,
- "dateSpacing": 0.05
+ "dateSpacing": 0.05,
+ "fontFile": "font198.otf",
+ "dateFontFile": "font198.otf"
 }

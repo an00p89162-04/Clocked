@@ -2,8 +2,6 @@
  "name": "Neon Teddy",
  "cat": "Anime",
  "clockTop": 0.15,
- "font": 29,
- "dateFont": 29,
  "fmt": 2,
  "size": 1.0,
  "dx": 0.0,
@@ -14,5 +12,7 @@
  "dateColor": "#E6FFB0",
  "dateSize": 0.9,
  "dateDx": 0.0,
- "dateSpacing": 0.05
+ "dateSpacing": 0.05,
+ "fontFile": "font32.ttf",
+ "dateFontFile": "font49.otf"
 }

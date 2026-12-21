@@ -154,11 +154,11 @@ object Walls {
     // ---------- built-in wallpapers (original art, drawn in code) ----------
     private val builtIn: List<Wall> by lazy {
         listOf(
-            Wall("man", "Man Silhouette", "Minimal", 0.10f, mk(0, 0xFFFFE8C8.toInt(), 0xFFFFA040.toInt()),
+            Wall("man", "Man Silhouette", "Minimal", 0.10f, mk(Fonts.idx("font79.otf"), 0xFFFFE8C8.toInt(), 0xFFFFA040.toInt()),
                 bg = { c, w, h -> gradient(c, w, h, 0xFFF59A3C.toInt(), 0xFF0A0A0A.toInt()) },
                 subject = { c, w, h -> person(c, w / 2f, h * 0.92f, h * 0.55f, 0xFF050505.toInt()) }),
 
-            Wall("boy", "Alone Boy", "Minimal", 0.08f, mk(1, 0xFFFFFFFF.toInt(), 0xFFBFE0FF.toInt()),
+            Wall("boy", "Alone Boy", "Minimal", 0.08f, mk(Fonts.idx("font49.otf"), 0xFFFFFFFF.toInt(), 0xFFBFE0FF.toInt()),
                 bg = { c, w, h ->
                     val hz = h * 0.62f
                     val sky = Paint().apply {
@@ -181,10 +181,10 @@ object Walls {
                     c.restore()
                 }),
 
-            Wall("red", "Bold Red", "Minimal", 0.20f, mk(2, 0xFFFFFFFF.toInt(), 0xFF3B0010.toInt()),
+            Wall("red", "Bold Red", "Minimal", 0.20f, mk(Fonts.idx("font56.otf"), 0xFFFFFFFF.toInt(), 0xFF3B0010.toInt()),
                 bg = { c, w, h -> gradient(c, w, h, 0xFFFF0A54.toInt(), 0xFF6B0020.toInt()) }),
 
-            Wall("peak", "Mountain Peak", "Nature", 0.18f, mk(0, 0xFFFFFFFF.toInt(), 0xFFFFD1DC.toInt(), 2),
+            Wall("peak", "Mountain Peak", "Nature", 0.18f, mk(Fonts.idx("font79.otf"), 0xFFFFFFFF.toInt(), 0xFFFFD1DC.toInt(), 2),
                 bg = { c, w, h -> gradient(c, w, h, 0xFF1E3C72.toInt(), 0xFFF7A8B8.toInt()) },
                 subject = { c, w, h ->
                     val path = Path().apply {
@@ -195,7 +195,7 @@ object Walls {
                     c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0B1426.toInt() })
                 }),
 
-            Wall("pines", "Pine Forest", "Nature", 0.10f, mk(1, 0xFFE9FFF3.toInt(), 0xFFFFC857.toInt()),
+            Wall("pines", "Pine Forest", "Nature", 0.10f, mk(Fonts.idx("font49.otf"), 0xFFE9FFF3.toInt(), 0xFFFFC857.toInt()),
                 bg = { c, w, h ->
                     gradient(c, w, h, 0xFF0F2027.toInt(), 0xFF2C5364.toInt())
                     glow(c, w * 0.5f, h * 0.62f, w * 0.7f, 0xAAFFC857.toInt())
@@ -205,7 +205,7 @@ object Walls {
                     pines(c, w, h * 0.90f, 6, h * 0.32f, 0xFF06141A.toInt(), 9)
                 }),
 
-            Wall("bird", "Twilight Bird", "Nature", 0.12f, mk(0, 0xFFFFD36E.toInt(), 0xFFFF9A3C.toInt(), 2),
+            Wall("bird", "Twilight Bird", "Nature", 0.12f, mk(Fonts.idx("font79.otf"), 0xFFFFD36E.toInt(), 0xFFFF9A3C.toInt(), 2),
                 bg = { c, w, h ->
                     gradient(c, w, h, 0xFF0C1A24.toInt(), 0xFF24415A.toInt())
                     glow(c, w * 0.5f, h * 0.55f, w * 0.9f, 0x99F2A33A.toInt())
@@ -218,7 +218,7 @@ object Walls {
                     bird(c, w * 0.52f, h * 0.675f, w * 0.10f)
                 }),
 
-            Wall("moon", "Moon", "Space", 0.10f, mk(3, 0xFFCCCCCC.toInt(), 0xFF999999.toInt()),
+            Wall("moon", "Moon", "Space", 0.10f, mk(Fonts.idx("font168.otf"), 0xFFCCCCCC.toInt(), 0xFF999999.toInt()),
                 bg = { c, w, h ->
                     c.drawColor(Color.BLACK)
                     val rnd = Random(7)
@@ -235,7 +235,7 @@ object Walls {
                     c.drawCircle(cx, cy, r, paint)
                 }),
 
-            Wall("astro", "Astronaut", "Space", 0.10f, mk(0, 0xFF2A1A1A.toInt(), 0xFF6B2D2D.toInt()),
+            Wall("astro", "Astronaut", "Space", 0.10f, mk(Fonts.idx("font79.otf"), 0xFF2A1A1A.toInt(), 0xFF6B2D2D.toInt()),
                 bg = { c, w, h ->
                     gradient(c, w, h, 0xFFE8B08A.toInt(), 0xFF4A3A3A.toInt())
                     glow(c, w * 0.5f, h * 0.55f, w * 0.55f, 0x66FFF1DC)
@@ -250,7 +250,7 @@ object Walls {
                     c.drawPath(path, hill)
                 }),
 
-            Wall("sky", "Skyscraper", "City", 0.10f, mk(1, 0xFFFFFFFF.toInt(), 0xFF9AD0FF.toInt()),
+            Wall("sky", "Skyscraper", "City", 0.10f, mk(Fonts.idx("font49.otf"), 0xFFFFFFFF.toInt(), 0xFF9AD0FF.toInt()),
                 bg = { c, w, h -> gradient(c, w, h, 0xFF0A74DA.toInt(), 0xFF0A1A33.toInt()) },
                 subject = { c, w, h ->
                     val body = Paint().apply { color = 0xFF0D1B2A.toInt() }
@@ -269,7 +269,7 @@ object Walls {
                     tower(w * 0.30f, w * 0.34f, h * 0.38f)
                 }),
 
-            Wall("night", "Night City", "City", 0.10f, mk(7, 0xFFFFE0F5.toInt(), 0xFFFF80C8.toInt(), 2),
+            Wall("night", "Night City", "City", 0.10f, mk(Fonts.idx("font133.ttf"), 0xFFFFE0F5.toInt(), 0xFFFF80C8.toInt(), 2),
                 bg = { c, w, h ->
                     gradient(c, w, h, 0xFF0B0B2B.toInt(), 0xFFB0408A.toInt())
                     glow(c, w * 0.5f, h * 0.6f, w * 0.7f, 0x66FFB0E0.toInt())
@@ -296,7 +296,7 @@ object Walls {
         val subF = File(dir, "subject.png")
         val bgL = lazy { BitmapFactory.decodeFile(bgF.path) }
         val subL = lazy { if (subF.exists()) BitmapFactory.decodeFile(subF.path) else null }
-        return Wall(id, name, cat, 0.12f, mk(0, Color.WHITE, Color.WHITE, 4),
+        return Wall(id, name, cat, 0.12f, mk(Fonts.idx("font79.otf"), Color.WHITE, Color.WHITE, 4),
             bg = { c, w, h -> bgL.value?.let { drawCrop(c, it, w, h) } },
             subject = { c, w, h -> subL.value?.let { drawCrop(c, it, w, h) } },
             own = own, dir = dir)
@@ -311,12 +311,12 @@ object Walls {
         fun col(k: String, d: String) = try { Color.parseColor(j.optString(k, d)) } catch (e: Exception) { Color.WHITE }
         fun f(k: String, d: Double) = j.optDouble(k, d).toFloat()
         val clk = c.clock
-        clk.font = j.optInt("font", 0); clk.fmt = j.optInt("fmt", 4)
+        clk.font = Fonts.idx(j.optString("fontFile", "font79.otf")); clk.fmt = j.optInt("fmt", 4)
         clk.size = f("size", 1.0); clk.dx = f("dx", 0.0); clk.dy = f("dy", 0.0)
         clk.lineGap = f("lineGap", 1.0); clk.spacing = f("spacing", 0.0)
         clk.c1 = col("c1", "#FFFFFF"); clk.c2 = col("c2", "#FFFFFF"); clk.c3 = clk.c1
         val dt = c.date
-        dt.font = j.optInt("dateFont", clk.font); dt.caps = true
+        dt.font = if (j.has("dateFontFile")) Fonts.idx(j.optString("dateFontFile")) else clk.font; dt.caps = true
         dt.c1 = col("dateColor", "#FFFFFF"); dt.c2 = dt.c1; dt.c3 = dt.c1
         dt.size = f("dateSize", 1.0); dt.dx = f("dateDx", 0.0); dt.dy = f("dateDy", 0.0)
         dt.spacing = f("dateSpacing", 0.05)
@@ -345,7 +345,7 @@ object Walls {
             Wall("a_$d", j?.optString("name", "") ?.ifEmpty { null } ?: d.replace('_', ' '),
                 j?.optString("cat", "")?.ifEmpty { null } ?: "Extra",
                 j?.optDouble("clockTop", 0.12)?.toFloat() ?: 0.12f,
-                if (j != null) cfgFromJson(j) else mk(0, Color.WHITE, Color.WHITE, 4),
+                if (j != null) cfgFromJson(j) else mk(Fonts.idx("font79.otf"), Color.WHITE, Color.WHITE, 4),
                 bg = { c, w, h -> bgL.value?.let { drawCrop(c, it, w, h) } },
                 subject = { c, w, h -> subL.value?.let { drawCrop(c, it, w, h) } })
         }

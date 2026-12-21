@@ -2,8 +2,6 @@
  "name": "Red Eclipse",
  "cat": "Space",
  "clockTop": 0.1,
- "font": 41,
- "dateFont": 41,
  "fmt": 4,
  "size": 0.9,
  "dx": 0.0,
@@ -14,5 +12,7 @@
  "dateColor": "#FFD9E0",
  "dateSize": 0.8,
  "dateDx": 0.0,
- "dateSpacing": 0.05
+ "dateSpacing": 0.05,
+ "fontFile": "font203.otf",
+ "dateFontFile": "font203.otf"
 }

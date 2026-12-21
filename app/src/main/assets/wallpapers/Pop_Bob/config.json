@@ -2,8 +2,6 @@
  "name": "Pop Bob",
  "cat": "Anime",
  "clockTop": 0.07,
- "font": 74,
- "dateFont": 74,
  "fmt": 4,
  "size": 0.55,
  "dx": 0.0,
@@ -14,5 +12,7 @@
  "dateColor": "#FFFFFF",
  "dateSize": 0.8,
  "dateDx": 0.0,
- "dateSpacing": 0.05
+ "dateSpacing": 0.05,
+ "fontFile": "font112.otf",
+ "dateFontFile": "font112.otf"
 }

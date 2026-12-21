@@ -2,8 +2,6 @@
  "name": "Moonlight Knight",
  "cat": "Heroes",
  "clockTop": 0.08,
- "font": 25,
- "dateFont": 25,
  "fmt": 4,
  "size": 0.74,
  "dx": 0.02,
@@ -14,5 +12,7 @@
  "dateColor": "#E8F0FF",
  "dateSize": 0.8,
  "dateDx": 0.0,
- "dateSpacing": 0.05
+ "dateSpacing": 0.05,
+ "fontFile": "font72.otf",
+ "dateFontFile": "font72.otf"
 }

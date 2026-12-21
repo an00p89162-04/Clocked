@@ -1,11 +1,9 @@
 {
  "name": "Ringed Planet",
  "cat": "Space",
- "clockTop": 0.085,
- "font": 40,
- "dateFont": 40,
+ "clockTop": 0.06,
  "fmt": 4,
- "size": 0.72,
+ "size": 0.62,
  "dx": 0.0,
  "dy": 0.0,
  "lineGap": 1.0,
@@ -14,5 +12,7 @@
  "dateColor": "#FFD9A8",
  "dateSize": 0.8,
  "dateDx": 0.0,
- "dateSpacing": 0.05
+ "dateSpacing": 0.05,
+ "fontFile": "font80.otf",
+ "dateFontFile": "font80.otf"
 }

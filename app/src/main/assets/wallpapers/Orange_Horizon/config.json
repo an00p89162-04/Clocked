@@ -2,8 +2,6 @@
  "name": "Orange Horizon",
  "cat": "Space",
  "clockTop": 0.17,
- "font": 72,
- "dateFont": 72,
  "fmt": 4,
  "size": 0.85,
  "dx": 0.0,
@@ -14,5 +12,7 @@
  "dateColor": "#FFD98A",
  "dateSize": 0.85,
  "dateDx": 0.0,
- "dateSpacing": 0.05
+ "dateSpacing": 0.05,
+ "fontFile": "font155.ttf",
+ "dateFontFile": "font155.ttf"
 }

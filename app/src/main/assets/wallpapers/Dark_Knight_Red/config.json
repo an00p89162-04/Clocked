@@ -2,8 +2,6 @@
  "name": "Dark Knight Red",
  "cat": "Heroes",
  "clockTop": 0.06,
- "font": 68,
- "dateFont": 68,
  "fmt": 4,
  "size": 0.85,
  "dx": 0.0,
@@ -14,5 +12,7 @@
  "dateColor": "#FFFFFF",
  "dateSize": 0.8,
  "dateDx": 0.0,
- "dateSpacing": 0.05
+ "dateSpacing": 0.05,
+ "fontFile": "font56.otf",
+ "dateFontFile": "font56.otf"
 }

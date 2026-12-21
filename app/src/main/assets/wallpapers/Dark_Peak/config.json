@@ -1,9 +1,7 @@
 {
  "name": "Dark Peak",
  "cat": "Nature",
- "clockTop": 0.08,
- "font": 70,
- "dateFont": 51,
+ "clockTop": 0.09,
  "fmt": 4,
  "size": 0.62,
  "dx": 0.0,
@@ -14,5 +12,7 @@
  "dateColor": "#C9DCFF",
  "dateSize": 1.0,
  "dateDx": 0.0,
- "dateSpacing": 0.05
+ "dateSpacing": 0.05,
+ "fontFile": "font49.otf",
+ "dateFontFile": "font49.otf"
 }
