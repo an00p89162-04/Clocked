@@ -197,20 +197,24 @@ class TextLayer(
     var caps: Boolean = false,
     var front: Boolean = false,
     var stretch: Float = 1f,
-    var glowOn: Boolean = false,
-    var glowColor: Int = 0xFFFFFFFF.toInt(),
-    var glowSize: Float = 0.5f,
-    var shadowOn: Boolean = false,
-    var shadowColor: Int = 0xFF000000.toInt(),
-    var shadowSize: Float = 0.5f
+    var skew: Float = 0f,
+    var tiltX: Float = 0f,
+    var tiltY: Float = 0f
 ) {
+    // Per part (0 = hours / whole text, 1 = minutes, 2 = seconds): glow and stroke. Thickness 0 = off.
+    var glowC = intArrayOf(Color.WHITE, Color.WHITE, Color.WHITE)
+    var glowS = floatArrayOf(0f, 0f, 0f)
+    var strokeC = intArrayOf(Color.BLACK, Color.BLACK, Color.BLACK)
+    var strokeS = floatArrayOf(0f, 0f, 0f)
+
     fun toJson(): JSONObject = JSONObject().apply {
         put("on", on); put("font", font); put("size", size.toDouble()); put("spacing", spacing.toDouble())
         put("lineGap", lineGap.toDouble()); put("c1", c1); put("c2", c2); put("c3", c3)
         put("alpha", alpha.toDouble()); put("dx", dx.toDouble()); put("dy", dy.toDouble())
         put("rot", rot.toDouble()); put("fmt", fmt); put("text", text); put("caps", caps); put("front", front); put("stretch", stretch.toDouble())
-        put("glowOn", glowOn); put("glowColor", glowColor); put("glowSize", glowSize.toDouble())
-        put("shadowOn", shadowOn); put("shadowColor", shadowColor); put("shadowSize", shadowSize.toDouble())
+        put("glowC", org.json.JSONArray(glowC.toList())); put("glowS", org.json.JSONArray(glowS.map { it.toDouble() }))
+        put("strokeC", org.json.JSONArray(strokeC.toList())); put("strokeS", org.json.JSONArray(strokeS.map { it.toDouble() }))
+        put("skew", skew.toDouble()); put("tiltX", tiltX.toDouble()); put("tiltY", tiltY.toDouble())
     }
 
     fun load(j: JSONObject) {
@@ -219,8 +223,11 @@ class TextLayer(
         c1 = j.optInt("c1", c1); c2 = j.optInt("c2", c2); c3 = j.optInt("c3", c3)
         alpha = j.f("alpha", alpha); dx = j.f("dx", dx); dy = j.f("dy", dy); rot = j.f("rot", rot)
         fmt = j.optInt("fmt", fmt); text = j.optString("text", text); caps = j.optBoolean("caps", caps); front = j.optBoolean("front", front); stretch = j.f("stretch", stretch)
-        glowOn = j.optBoolean("glowOn", glowOn); glowColor = j.optInt("glowColor", glowColor); glowSize = j.f("glowSize", glowSize)
-        shadowOn = j.optBoolean("shadowOn", shadowOn); shadowColor = j.optInt("shadowColor", shadowColor); shadowSize = j.f("shadowSize", shadowSize)
+        j.optJSONArray("glowC")?.let { for (i in 0..2) glowC[i] = it.optInt(i, glowC[i]) }
+        j.optJSONArray("glowS")?.let { for (i in 0..2) glowS[i] = it.optDouble(i, glowS[i].toDouble()).toFloat() }
+        j.optJSONArray("strokeC")?.let { for (i in 0..2) strokeC[i] = it.optInt(i, strokeC[i]) }
+        j.optJSONArray("strokeS")?.let { for (i in 0..2) strokeS[i] = it.optDouble(i, strokeS[i].toDouble()).toFloat() }
+        skew = j.f("skew", skew); tiltX = j.f("tiltX", tiltX); tiltY = j.f("tiltY", tiltY)
     }
 }
 

@@ -199,12 +199,17 @@ object Walls {
         clk.font = Fonts.idx(j.optString("fontFile", "font79.otf")); clk.fmt = j.optInt("fmt", 4)
         clk.size = f("size", 1.0); clk.dx = f("dx", 0.0); clk.dy = f("dy", 0.0)
         clk.lineGap = f("lineGap", 1.0); clk.spacing = f("spacing", 0.0)
+        clk.rot = f("rot", 0.0); clk.skew = f("skew", 0.0); clk.tiltX = f("tiltX", 0.0); clk.tiltY = f("tiltY", 0.0)
+        clk.stretch = f("stretch", 1.0); clk.front = j.optBoolean("front", false)
         clk.c1 = col("c1", "#FFFFFF"); clk.c2 = col("c2", "#FFFFFF"); clk.c3 = clk.c1
         val dt = c.date
         dt.font = if (j.has("dateFontFile")) Fonts.idx(j.optString("dateFontFile")) else clk.font; dt.caps = true
         dt.c1 = col("dateColor", "#FFFFFF"); dt.c2 = dt.c1; dt.c3 = dt.c1
         dt.size = f("dateSize", 1.0); dt.dx = f("dateDx", 0.0); dt.dy = f("dateDy", 0.0)
         dt.spacing = f("dateSpacing", 0.05)
+        dt.fmt = j.optInt("dateFmt", 0); dt.rot = f("dateRot", 0.0); dt.skew = f("dateSkew", 0.0)
+        dt.tiltX = f("dateTiltX", 0.0); dt.tiltY = f("dateTiltY", 0.0); dt.stretch = f("dateStretch", 1.0)
+        dt.alpha = f("dateAlpha", 1.0); dt.front = j.optBoolean("dateFront", false)
         c.text.font = clk.font; c.text.c1 = clk.c1
         c.parWallOn = false; c.parTextOn = false   // parallax off by default (depth cut-out still works)
         c

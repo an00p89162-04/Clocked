@@ -271,6 +271,22 @@ class Scene {
         return t.split("\n").map { listOf(Seg(it, 0)) }
     }
 
+    /** Pin-hole perspective: tilt the text plane around the vertical (tiltY) and horizontal (tiltX) axis through (px,py). */
+    private fun perspective(px: Float, py: Float, tiltX: Float, tiltY: Float, w: Float): Matrix {
+        val d = w * 1.6f
+        val ay = Math.toRadians(tiltY.toDouble()); val ax = Math.toRadians(tiltX.toDouble())
+        val src = floatArrayOf(px - w, py - w, px + w, py - w, px + w, py + w, px - w, py + w)
+        val dst = FloatArray(8)
+        for (i in 0 until 4) {
+            val x = src[i * 2] - px; val y = src[i * 2 + 1] - py
+            var X = x * Math.cos(ay); var Z = x * Math.sin(ay)
+            var Y = y * Math.cos(ax); Z += y * Math.sin(ax)
+            val s = d / (d - Z)
+            dst[i * 2] = (px + X * s).toFloat(); dst[i * 2 + 1] = (py + Y * s).toFloat()
+        }
+        val m = Matrix(); m.setPolyToPoly(src, 0, dst, 0, 4); return m
+    }
+
     private fun drawLayer(c: Canvas, w: Int, h: Int, L: TextLayer, lines: List<List<Seg>>,
                           topFrac: Float, ox: Float, oy: Float, cap: Float) {
         if (lines.isEmpty()) return
@@ -294,7 +310,7 @@ class Scene {
         val upU = -boundsR.top / 100f
         val hU = boundsR.height() / 100f
         val n = lines.size
-        val advU = maxOf(0.95f * L.lineGap, hU + 0.12f * L.lineGap)
+        val advU = maxOf(0.95f * L.lineGap, hU + 0.10f * L.lineGap)
         val blockU = advU * (n - 1) + maxOf(0.8f, upU)
         val oldU = 0.95f * L.lineGap * (n - 1) + 0.8f
         val fit = if (blockU > oldU * 1.1f) oldU * 1.1f / blockU else 1f   // keep overall block height
@@ -307,7 +323,9 @@ class Scene {
         val blockH = adv * (lines.size - 1) + base
         c.save()
         c.rotate(L.rot, cx, top + blockH / 2f)
+        if (L.tiltX != 0f || L.tiltY != 0f) c.concat(perspective(cx, top + blockH / 2f, L.tiltX, L.tiltY, w.toFloat()))
         if (L.stretch != 1f) c.scale(L.stretch, 1f, cx, top + blockH / 2f)
+        if (L.skew != 0f) { c.translate(cx, top + blockH / 2f); c.skew(L.skew, 0f); c.translate(-cx, -(top + blockH / 2f)) }
         var y = top + base
         for (ln in lines) {
             var lw = 0f
@@ -316,18 +334,24 @@ class Scene {
             for (sg in ln) {
                 p.color = when (sg.ci) { 0 -> L.c1; 1 -> L.c2; else -> L.c3 }
                 p.alpha = (L.alpha * 255).toInt().coerceIn(0, 255)
-                val gr = L.glowSize * w * 0.05f + 1f
-                val sr = L.shadowSize * w * 0.03f + 1f
-                if (L.shadowOn) {   // drop shadow
-                    p.setShadowLayer(sr, sr * 0.5f, sr * 0.7f, L.shadowColor)
+                val k = sg.ci.coerceIn(0, 2)
+                val fillColor = p.color
+                val a255 = p.alpha
+                if (L.glowS[k] > 0f) {      // glow (drawn twice for strength)
+                    p.setShadowLayer(L.glowS[k] * w * 0.05f + 1f, 0f, 0f, L.glowC[k])
                     c.drawText(sg.t, x, y, p)
+                    c.drawText(sg.t, x, y, p)
+                    p.clearShadowLayer()
                 }
-                if (L.glowOn) {     // glow (drawn twice for strength)
-                    p.setShadowLayer(gr, 0f, 0f, L.glowColor)
+                if (L.strokeS[k] > 0f) {    // outline
+                    p.style = Paint.Style.STROKE
+                    p.strokeJoin = Paint.Join.ROUND
+                    p.strokeWidth = L.strokeS[k] * size * 0.12f + 1f
+                    p.color = L.strokeC[k]; p.alpha = a255
                     c.drawText(sg.t, x, y, p)
-                    c.drawText(sg.t, x, y, p)
+                    p.style = Paint.Style.FILL
+                    p.color = fillColor; p.alpha = a255
                 }
-                p.clearShadowLayer()
                 c.drawText(sg.t, x, y, p)
                 x += p.measureText(sg.t)
             }

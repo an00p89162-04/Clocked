@@ -243,21 +243,27 @@ class EditorActivity : Activity() {
             }
             3 -> {
                 add(toggle("Show over foreground", L.front) { L.front = it; changed() })
-                add(slider("Position X", -0.5f, 0.5f, L.dx) { L.dx = it; changed() })
-                add(slider("Position Y", -0.5f, 0.5f, L.dy) { L.dy = it; changed() })
+                add(slider("Position X", -1f, 1f, L.dx) { L.dx = it; changed() })
+                add(slider("Position Y", -1f, 1f, L.dy) { L.dy = it; changed() })
                 add(slider("Scale", 0.3f, 2.5f, L.size) { L.size = it; changed() })
             }
             5 -> {
-                add(toggle("Glow", L.glowOn) { L.glowOn = it; changed() })
-                add(colorPicker("Glow color", L.glowColor) { L.glowColor = it; changed() })
-                add(slider("Glow thickness", 0f, 1f, L.glowSize) { L.glowSize = it; changed() })
-                add(toggle("Shadow", L.shadowOn) { L.shadowOn = it; changed() })
-                add(colorPicker("Shadow color", L.shadowColor) { L.shadowColor = it; changed() })
-                add(slider("Shadow thickness", 0f, 1f, L.shadowSize) { L.shadowSize = it; changed() })
+                val parts = if (isClock) listOf("Hours", "Minutes", "Seconds") else listOf(if (isDate) "Date" else "Text")
+                parts.forEachIndexed { k, nm ->
+                    add(label("$nm - Glow"))
+                    add(colorPicker("$nm glow color", L.glowC[k]) { L.glowC[k] = it; changed() })
+                    add(slider("$nm glow thickness", 0f, 1f, L.glowS[k]) { L.glowS[k] = it; changed() })
+                    add(label("$nm - Stroke"))
+                    add(colorPicker("$nm stroke color", L.strokeC[k]) { L.strokeC[k] = it; changed() })
+                    add(slider("$nm stroke thickness", 0f, 1f, L.strokeS[k]) { L.strokeS[k] = it; changed() })
+                }
             }
             else -> {
                 add(slider("Rotation angle", -180f, 180f, L.rot, "%.0f") { L.rot = it; changed() })
                 add(slider("Horizontal stretch", 0.3f, 3f, L.stretch) { L.stretch = it; changed() })
+                add(slider("Skew", -0.8f, 0.8f, L.skew) { L.skew = it; changed() })
+                add(slider("Perspective (left-right)", -60f, 60f, L.tiltY, "%.0f") { L.tiltY = it; changed() })
+                add(slider("Perspective (up-down)", -60f, 60f, L.tiltX, "%.0f") { L.tiltX = it; changed() })
             }
         }
     }
