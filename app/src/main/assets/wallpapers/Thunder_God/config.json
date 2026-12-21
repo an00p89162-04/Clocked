@@ -1,0 +1,18 @@
+{
+ "name": "Thunder God",
+ "cat": "Heroes",
+ "clockTop": 0.2,
+ "font": 47,
+ "dateFont": 47,
+ "fmt": 4,
+ "size": 0.62,
+ "dx": -0.21,
+ "dy": 0.0,
+ "lineGap": 1.0,
+ "c1": "#FFFFFF",
+ "c2": "#FF3B30",
+ "dateColor": "#FFFFFF",
+ "dateSize": 0.8,
+ "dateDx": -0.21,
+ "dateSpacing": 0.05
+}

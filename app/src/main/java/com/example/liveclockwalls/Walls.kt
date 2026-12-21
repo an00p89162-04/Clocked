@@ -3,6 +3,7 @@ package com.example.liveclockwalls
 import android.content.Context
 import android.graphics.*
 import java.io.File
+import org.json.JSONObject
 import java.util.Random
 
 class Wall(
@@ -304,6 +305,26 @@ object Walls {
     private fun decodeAsset(ctx: Context, path: String): Bitmap? =
         try { ctx.assets.open(path).use { BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
 
+    /** Per-wallpaper defaults from assets/wallpapers/<Name>/config.json (font index, layout, colours, depth). */
+    private fun cfgFromJson(j: JSONObject): () -> Cfg = {
+        val c = Cfg()
+        fun col(k: String, d: String) = try { Color.parseColor(j.optString(k, d)) } catch (e: Exception) { Color.WHITE }
+        fun f(k: String, d: Double) = j.optDouble(k, d).toFloat()
+        val clk = c.clock
+        clk.font = j.optInt("font", 0); clk.fmt = j.optInt("fmt", 4)
+        clk.size = f("size", 1.0); clk.dx = f("dx", 0.0); clk.dy = f("dy", 0.0)
+        clk.lineGap = f("lineGap", 1.0); clk.spacing = f("spacing", 0.0)
+        clk.c1 = col("c1", "#FFFFFF"); clk.c2 = col("c2", "#FFFFFF"); clk.c3 = clk.c1
+        val dt = c.date
+        dt.font = j.optInt("dateFont", clk.font); dt.caps = true
+        dt.c1 = col("dateColor", "#FFFFFF"); dt.c2 = dt.c1; dt.c3 = dt.c1
+        dt.size = f("dateSize", 1.0); dt.dx = f("dateDx", 0.0); dt.dy = f("dateDy", 0.0)
+        dt.spacing = f("dateSpacing", 0.05)
+        c.text.font = clk.font; c.text.c1 = clk.c1
+        c.parWallOn = true; c.parTextOn = true   // depth + parallax on by default
+        c
+    }
+
     /** assets/wallpapers/<Name>/bg.jpg (+ optional subject.png) */
     private fun fromAssets(ctx: Context): List<Wall> {
         val dirs = try { ctx.assets.list("wallpapers") } catch (e: Exception) { null } ?: return emptyList()
@@ -316,7 +337,15 @@ object Walls {
             }
             val bgL = lazy { decodeAsset(ctx, "wallpapers/$d/$bgName") }
             val subL = lazy { if ("subject.png" in files) decodeAsset(ctx, "wallpapers/$d/subject.png") else null }
-            Wall("a_$d", d.replace('_', ' '), "Extra", 0.12f, mk(0, Color.WHITE, Color.WHITE, 4),
+            val j = try {
+                if ("config.json" in files)
+                    JSONObject(ctx.assets.open("wallpapers/$d/config.json").bufferedReader().use { it.readText() })
+                else null
+            } catch (e: Exception) { null }
+            Wall("a_$d", j?.optString("name", "") ?.ifEmpty { null } ?: d.replace('_', ' '),
+                j?.optString("cat", "")?.ifEmpty { null } ?: "Extra",
+                j?.optDouble("clockTop", 0.12)?.toFloat() ?: 0.12f,
+                if (j != null) cfgFromJson(j) else mk(0, Color.WHITE, Color.WHITE, 4),
                 bg = { c, w, h -> bgL.value?.let { drawCrop(c, it, w, h) } },
                 subject = { c, w, h -> subL.value?.let { drawCrop(c, it, w, h) } })
         }

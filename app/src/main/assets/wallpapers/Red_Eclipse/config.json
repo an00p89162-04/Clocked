@@ -1,0 +1,18 @@
+{
+ "name": "Red Eclipse",
+ "cat": "Space",
+ "clockTop": 0.1,
+ "font": 41,
+ "dateFont": 41,
+ "fmt": 4,
+ "size": 0.9,
+ "dx": 0.0,
+ "dy": 0.0,
+ "lineGap": 1.0,
+ "c1": "#FFFFFF",
+ "c2": "#FFC2CE",
+ "dateColor": "#FFD9E0",
+ "dateSize": 0.8,
+ "dateDx": 0.0,
+ "dateSpacing": 0.05
+}

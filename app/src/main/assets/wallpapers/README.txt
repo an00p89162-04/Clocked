@@ -6,3 +6,7 @@ Optional: bundle your own wallpapers into the APK (free-licensed images only: Un
 
 You can also add photos directly inside the app with "+ My photo".
 Fonts in assets/fonts are from Google Fonts (SIL Open Font License / Apache 2.0).
+
+Each wallpaper folder may also hold config.json (font index, clock layout, colours, position).
+The ten bundled wallpapers are personal-use images - keep the repository private if you
+do not have the right to redistribute them.

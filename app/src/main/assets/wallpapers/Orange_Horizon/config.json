@@ -1,0 +1,18 @@
+{
+ "name": "Orange Horizon",
+ "cat": "Space",
+ "clockTop": 0.17,
+ "font": 72,
+ "dateFont": 72,
+ "fmt": 4,
+ "size": 0.85,
+ "dx": 0.0,
+ "dy": 0.0,
+ "lineGap": 1.0,
+ "c1": "#FFC24D",
+ "c2": "#FF8A1F",
+ "dateColor": "#FFD98A",
+ "dateSize": 0.85,
+ "dateDx": 0.0,
+ "dateSpacing": 0.05
+}
