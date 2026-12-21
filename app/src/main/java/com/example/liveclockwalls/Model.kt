@@ -194,13 +194,14 @@ class TextLayer(
     var rot: Float = 0f,
     var fmt: Int = 0,
     var text: String = "",
-    var caps: Boolean = false
+    var caps: Boolean = false,
+    var front: Boolean = false
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("on", on); put("font", font); put("size", size.toDouble()); put("spacing", spacing.toDouble())
         put("lineGap", lineGap.toDouble()); put("c1", c1); put("c2", c2); put("c3", c3)
         put("alpha", alpha.toDouble()); put("dx", dx.toDouble()); put("dy", dy.toDouble())
-        put("rot", rot.toDouble()); put("fmt", fmt); put("text", text); put("caps", caps)
+        put("rot", rot.toDouble()); put("fmt", fmt); put("text", text); put("caps", caps); put("front", front)
     }
 
     fun load(j: JSONObject) {
@@ -208,7 +209,7 @@ class TextLayer(
         spacing = j.f("spacing", spacing); lineGap = j.f("lineGap", lineGap)
         c1 = j.optInt("c1", c1); c2 = j.optInt("c2", c2); c3 = j.optInt("c3", c3)
         alpha = j.f("alpha", alpha); dx = j.f("dx", dx); dy = j.f("dy", dy); rot = j.f("rot", rot)
-        fmt = j.optInt("fmt", fmt); text = j.optString("text", text); caps = j.optBoolean("caps", caps)
+        fmt = j.optInt("fmt", fmt); text = j.optString("text", text); caps = j.optBoolean("caps", caps); front = j.optBoolean("front", front)
     }
 }
 

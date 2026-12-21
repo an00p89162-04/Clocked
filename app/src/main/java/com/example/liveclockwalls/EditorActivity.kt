@@ -203,6 +203,7 @@ class EditorActivity : Activity() {
             0 -> {
                 if (isText) {
                     add(toggle("Layer Enabled", L.on) { L.on = it; changed() })
+                    add(toggle("Show over foreground", L.front) { L.front = it; changed() })
                     add(label("Text"))
                     add(EditText(this).apply {
                         setText(L.text); hint = "Type something"
@@ -216,6 +217,7 @@ class EditorActivity : Activity() {
                     })
                 } else {
                     add(toggle(if (isClock) "Show Clock" else "Show Date", L.on) { L.on = it; changed() })
+                    add(toggle("Show over foreground", L.front) { L.front = it; changed() })
                     add(label(if (isClock) "Time Format" else "Date Format"))
                     val labels = if (isClock) Opts.CLOCK_FORMATS
                     else Opts.DATE_FORMATS.map { SimpleDateFormat(it, Locale.getDefault()).format(Date()) }

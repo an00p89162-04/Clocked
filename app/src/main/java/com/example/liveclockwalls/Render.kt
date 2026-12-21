@@ -125,6 +125,7 @@ class Scene {
     private val fx = Fx()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val layerPaint = Paint()
+    private val boundsR = android.graphics.Rect()
     private var last = System.nanoTime()
     private val dfs = HashMap<String, SimpleDateFormat>()
     private var cfKey = ""
@@ -194,19 +195,10 @@ class Scene {
         wall.bg(c, w, h)
         c.restoreToCount(s)
 
-        // 2) clock, date, custom text (behind the subject)
+        // 2) clock, date, custom text (behind the subject unless "Show over foreground")
         val ox = tx * textAmt * unit * 0.9f
         val oy = ty * textAmt * unit * 0.9f
-        if (cfg.clock.on) {
-            val lines = clockLines(cfg.clock, now, is24)
-            drawLayer(c, w, h, cfg.clock, lines, wall.clockTop, ox, oy, 0.42f * h / (lines.size * 0.95f))
-        }
-        if (cfg.date.on) {
-            drawLayer(c, w, h, cfg.date, dateLines(cfg.date, now), wall.clockTop - 0.045f, ox, oy, h * 0.03f)
-        }
-        if (cfg.text.on) {
-            drawLayer(c, w, h, cfg.text, textLines(cfg.text), 0.82f, ox, oy, h * 0.05f)
-        }
+        drawTexts(c, w, h, wall, cfg, now, is24, ox, oy, false)
 
         // 3) subject cut-out (in front of the clock = depth effect)
         val sub = wall.subject
@@ -221,10 +213,27 @@ class Scene {
             c.restoreToCount(s)
         }
 
+        // 3b) layers set to "Show over foreground"
+        drawTexts(c, w, h, wall, cfg, now, is24, ox, oy, true)
+
         // 4) effects on top
         if (cfg.fx != 0) {
             fx.step(dt, cfg, w, h)
             fx.draw(c, cfg, w, h)
+        }
+    }
+
+    private fun drawTexts(c: Canvas, w: Int, h: Int, wall: Wall, cfg: Cfg, now: Date, is24: Boolean,
+                          ox: Float, oy: Float, front: Boolean) {
+        if (cfg.clock.on && cfg.clock.front == front) {
+            val lines = clockLines(cfg.clock, now, is24)
+            drawLayer(c, w, h, cfg.clock, lines, wall.clockTop, ox, oy, 0.42f * h / (lines.size * 0.95f))
+        }
+        if (cfg.date.on && cfg.date.front == front) {
+            drawLayer(c, w, h, cfg.date, dateLines(cfg.date, now), wall.clockTop - 0.045f, ox, oy, h * 0.03f)
+        }
+        if (cfg.text.on && cfg.text.front == front) {
+            drawLayer(c, w, h, cfg.text, textLines(cfg.text), 0.82f, ox, oy, h * 0.05f)
         }
     }
 
@@ -278,15 +287,27 @@ class Scene {
             for (sg in ln) lw += p.measureText(sg.t)
             if (lw > maxW) maxW = lw
         }
-        val size = minOf(cap, 100f * w * 0.88f / maxW) * L.size
+        // Real glyph extents of this font (measured at 100px) so tall-digit fonts never touch between lines
+        val sample = StringBuilder("0123456789")
+        for (ln in lines) for (sg in ln) sample.append(sg.t)
+        p.getTextBounds(sample.toString(), 0, sample.length, boundsR)
+        val upU = -boundsR.top / 100f
+        val hU = boundsR.height() / 100f
+        val n = lines.size
+        val advU = maxOf(0.95f * L.lineGap, hU + 0.12f * L.lineGap)
+        val blockU = advU * (n - 1) + maxOf(0.8f, upU)
+        val oldU = 0.95f * L.lineGap * (n - 1) + 0.8f
+        val fit = if (blockU > oldU * 1.1f) oldU * 1.1f / blockU else 1f   // keep overall block height
+        val size = minOf(cap, 100f * w * 0.88f / maxW) * fit * L.size
         p.textSize = size
-        val adv = size * 0.95f * L.lineGap
+        val adv = advU * size
+        val base = maxOf(0.8f, upU) * size
         val cx = w / 2f + L.dx * w + ox
         val top = topFrac * h + L.dy * h + oy
-        val blockH = adv * (lines.size - 1) + size * 0.8f
+        val blockH = adv * (lines.size - 1) + base
         c.save()
         c.rotate(L.rot, cx, top + blockH / 2f)
-        var y = top + size * 0.8f
+        var y = top + base
         for (ln in lines) {
             var lw = 0f
             for (sg in ln) lw += p.measureText(sg.t)
