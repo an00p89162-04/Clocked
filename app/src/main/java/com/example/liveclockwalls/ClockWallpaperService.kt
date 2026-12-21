@@ -8,8 +8,6 @@ import android.text.format.DateFormat
 import android.view.SurfaceHolder
 
 open class ClockWallpaperService : WallpaperService() {
-    /** Which saved choice this service shows. Home-only and lock-only use their own services so Android can keep them apart. */
-    open val slotKey: String = "active_both"
     override fun onCreateEngine(): Engine = ClockEngine()
 
     inner class ClockEngine : Engine() {
@@ -22,7 +20,7 @@ open class ClockWallpaperService : WallpaperService() {
         private var visible = false
 
         private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == "active" || key == slotKey || key == "cfg_" + (wall?.id ?: "")) {
+            if (key == "active" || key == "active_home" || key == "active_lock" || key == "cfg_" + (wall?.id ?: "")) {
                 reload()
                 drawFrame()
                 schedule()
@@ -32,7 +30,10 @@ open class ClockWallpaperService : WallpaperService() {
         private val tick = Runnable { drawFrame(); schedule() }
 
         private fun reload() {
-            val w = Walls.find(applicationContext, prefs.getString(slotKey, null) ?: prefs.getString("active", null))
+            // One shared engine serves both screens, so pick by whether the keyguard (lock screen) is showing.
+            val locked = try { (getSystemService(KEYGUARD_SERVICE) as android.app.KeyguardManager).isKeyguardLocked } catch (e: Throwable) { false }
+            val key = if (isPreview) "active" else if (locked) "active_lock" else "active_home"
+            val w = Walls.find(applicationContext, prefs.getString(key, null) ?: prefs.getString("active", null))
             wall = w
             cfg = Prefs.loadCfg(applicationContext, w)
             updateSensor()
@@ -66,6 +67,7 @@ open class ClockWallpaperService : WallpaperService() {
 
         override fun onVisibilityChanged(v: Boolean) {
             visible = v
+            if (v) reload()
             updateSensor()
             handler.removeCallbacks(tick)
             if (v) { drawFrame(); schedule() }
@@ -98,5 +100,3 @@ open class ClockWallpaperService : WallpaperService() {
     }
 }
 
-class ClockHomeService : ClockWallpaperService() { override val slotKey = "active_home" }
-class ClockLockService : ClockWallpaperService() { override val slotKey = "active_lock" }

@@ -156,24 +156,22 @@ class EditorActivity : Activity() {
     }
 
     private fun doApply(which: Int) {   // 0 lock, 1 home, 2 both
-        val ed = Prefs.sp(this).edit()
-        ed.putString("active", wall.id)
-        val cls = when (which) {
-            0 -> { ed.putString("active_lock", wall.id); ClockLockService::class.java }
-            1 -> { ed.putString("active_home", wall.id); ClockHomeService::class.java }
-            else -> { ed.putString("active_both", wall.id); ClockWallpaperService::class.java }
-        }
-        ed.apply()
-        val wm = WallpaperManager.getInstance(this)
-        val info = try { wm.wallpaperInfo } catch (e: Throwable) { null }
-        val alreadyThere = which == 2 && info?.component?.className == cls.name
-        if (alreadyThere) {
+        val sp = Prefs.sp(this)
+        val prev = sp.getString("active", null)
+        val ed = sp.edit()
+        // the screen that is not being changed keeps what it showed before
+        if (sp.getString("active_home", null) == null && prev != null) ed.putString("active_home", prev)
+        if (sp.getString("active_lock", null) == null && prev != null) ed.putString("active_lock", prev)
+        if (which == 0 || which == 2) ed.putString("active_lock", wall.id)
+        if (which == 1 || which == 2) ed.putString("active_home", wall.id)
+        ed.putString("active", wall.id).apply()
+        val info = try { WallpaperManager.getInstance(this).wallpaperInfo } catch (e: Throwable) { null }
+        if (info?.packageName == packageName) {
             android.widget.Toast.makeText(this, "Applied", android.widget.Toast.LENGTH_SHORT).show()
             return
         }
-        val where = when (which) { 0 -> "Lock screen"; 1 -> "Home screen"; else -> "Home screen & Lock screen" }
-        android.widget.Toast.makeText(this, "On the next screen choose: $where", android.widget.Toast.LENGTH_LONG).show()
-        val component = ComponentName(this, cls)
+        android.widget.Toast.makeText(this, "Choose Home screen & Lock screen on the next screen", android.widget.Toast.LENGTH_LONG).show()
+        val component = ComponentName(this, ClockWallpaperService::class.java)
         try {
             startActivity(Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
                 .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, component))
