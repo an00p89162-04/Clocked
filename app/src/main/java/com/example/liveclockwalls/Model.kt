@@ -279,19 +279,25 @@ class Cfg {
 }
 
 object Prefs {
+    /** Bump this whenever the built-in styles/fonts change: older saved settings are then dropped
+     *  once so the new defaults show up (saved settings store font indices, which would be stale). */
+    const val CFG_VER = 6
+
     fun sp(c: Context): SharedPreferences = c.getSharedPreferences("prefs", Context.MODE_PRIVATE)
 
     fun loadCfg(c: Context, w: Wall): Cfg {
         val cfg = w.makeCfg()
         val s = sp(c).getString("cfg_" + w.id, null)
-        if (s != null) {
+        if (s != null && sp(c).getInt("ver_" + w.id, 0) != CFG_VER) {
+            sp(c).edit().remove("cfg_" + w.id).apply()   // saved with an older version: use new defaults
+        } else if (s != null) {
             try { cfg.load(JSONObject(s)) } catch (e: Exception) { }
         }
         return cfg
     }
 
     fun saveCfg(c: Context, w: Wall, cfg: Cfg) {
-        sp(c).edit().putString("cfg_" + w.id, cfg.toJson().toString()).apply()
+        sp(c).edit().putString("cfg_" + w.id, cfg.toJson().toString()).putInt("ver_" + w.id, CFG_VER).apply()
     }
 
     fun resetCfg(c: Context, w: Wall) {
