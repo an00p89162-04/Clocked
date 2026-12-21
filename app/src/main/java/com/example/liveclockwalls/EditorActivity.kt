@@ -335,14 +335,14 @@ class EditorActivity : Activity() {
         sb.max = n
         sb.progress = Math.round((value - lo) / step).coerceIn(0, n)
         // thick track + big round thumb
-        val track = GradientDrawable().apply { setColor(0xFFC9CCD6.toInt()); cornerRadius = dp(8).toFloat(); setSize(dp(200), dp(16)) }
-        val prog = GradientDrawable().apply { setColor(0xFF00897B.toInt()); cornerRadius = dp(8).toFloat(); setSize(dp(200), dp(16)) }
+        val track = GradientDrawable().apply { setColor(0xFFC9CCD6.toInt()); cornerRadius = dp(4).toFloat(); setSize(dp(200), dp(8)) }
+        val prog = GradientDrawable().apply { setColor(0xFF00897B.toInt()); cornerRadius = dp(4).toFloat(); setSize(dp(200), dp(8)) }
         val layers = android.graphics.drawable.LayerDrawable(arrayOf(
             track, android.graphics.drawable.ClipDrawable(prog, Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL)))
         layers.setId(0, android.R.id.background); layers.setId(1, android.R.id.progress)
         sb.progressDrawable = layers
         sb.splitTrack = false
-        sb.thumb = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF00897B.toInt()); setSize(dp(32), dp(32)) }
+        sb.thumb = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF00897B.toInt()); setSize(dp(24), dp(24)) }
         sb.thumbOffset = 0
         sb.setPadding(dp(14), dp(10), dp(14), dp(10))
         fun valueAt(p: Int) = lo + p * step
