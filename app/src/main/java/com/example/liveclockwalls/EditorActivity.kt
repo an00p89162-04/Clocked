@@ -35,8 +35,8 @@ class EditorActivity : Activity() {
     private val mainNames = listOf("Clock", "Date", "Text", "Effects", "Parallax", "Colorize")
 
     private fun subNames(m: Int): List<String> = when (m) {
-        0, 1 -> listOf("Format", "Typography", "Colors", "Position", "Transform")
-        2 -> listOf("Content", "Typography", "Colors", "Position", "Transform")
+        0, 1 -> listOf("Format", "Typography", "Colors", "Position", "Transform", "Effects")
+        2 -> listOf("Content", "Typography", "Colors", "Position", "Transform", "Effects")
         3 -> listOf("Type", "Properties", "Appearance")
         4 -> listOf("Clock, Date & Text", "Wallpaper")
         else -> listOf("Adjustment")
@@ -203,7 +203,6 @@ class EditorActivity : Activity() {
             0 -> {
                 if (isText) {
                     add(toggle("Layer Enabled", L.on) { L.on = it; changed() })
-                    add(toggle("Show over foreground", L.front) { L.front = it; changed() })
                     add(label("Text"))
                     add(EditText(this).apply {
                         setText(L.text); hint = "Type something"
@@ -217,7 +216,6 @@ class EditorActivity : Activity() {
                     })
                 } else {
                     add(toggle(if (isClock) "Show Clock" else "Show Date", L.on) { L.on = it; changed() })
-                    add(toggle("Show over foreground", L.front) { L.front = it; changed() })
                     add(label(if (isClock) "Time Format" else "Date Format"))
                     val labels = if (isClock) Opts.CLOCK_FORMATS
                     else Opts.DATE_FORMATS.map { SimpleDateFormat(it, Locale.getDefault()).format(Date()) }
@@ -244,9 +242,18 @@ class EditorActivity : Activity() {
                 add(slider("Opacity", 0f, 1f, L.alpha) { L.alpha = it; changed() })
             }
             3 -> {
+                add(toggle("Show over foreground", L.front) { L.front = it; changed() })
                 add(slider("Position X", -0.5f, 0.5f, L.dx) { L.dx = it; changed() })
                 add(slider("Position Y", -0.5f, 0.5f, L.dy) { L.dy = it; changed() })
                 add(slider("Scale", 0.3f, 2.5f, L.size) { L.size = it; changed() })
+            }
+            5 -> {
+                add(toggle("Glow", L.glowOn) { L.glowOn = it; changed() })
+                add(colorPicker("Glow color", L.glowColor) { L.glowColor = it; changed() })
+                add(slider("Glow thickness", 0f, 1f, L.glowSize) { L.glowSize = it; changed() })
+                add(toggle("Shadow", L.shadowOn) { L.shadowOn = it; changed() })
+                add(colorPicker("Shadow color", L.shadowColor) { L.shadowColor = it; changed() })
+                add(slider("Shadow thickness", 0f, 1f, L.shadowSize) { L.shadowSize = it; changed() })
             }
             else -> {
                 add(slider("Rotation angle", -180f, 180f, L.rot, "%.0f") { L.rot = it; changed() })

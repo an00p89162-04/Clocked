@@ -316,6 +316,18 @@ class Scene {
             for (sg in ln) {
                 p.color = when (sg.ci) { 0 -> L.c1; 1 -> L.c2; else -> L.c3 }
                 p.alpha = (L.alpha * 255).toInt().coerceIn(0, 255)
+                val gr = L.glowSize * w * 0.05f + 1f
+                val sr = L.shadowSize * w * 0.03f + 1f
+                if (L.shadowOn) {   // drop shadow
+                    p.setShadowLayer(sr, sr * 0.5f, sr * 0.7f, L.shadowColor)
+                    c.drawText(sg.t, x, y, p)
+                }
+                if (L.glowOn) {     // glow (drawn twice for strength)
+                    p.setShadowLayer(gr, 0f, 0f, L.glowColor)
+                    c.drawText(sg.t, x, y, p)
+                    c.drawText(sg.t, x, y, p)
+                }
+                p.clearShadowLayer()
                 c.drawText(sg.t, x, y, p)
                 x += p.measureText(sg.t)
             }

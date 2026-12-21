@@ -196,13 +196,21 @@ class TextLayer(
     var text: String = "",
     var caps: Boolean = false,
     var front: Boolean = false,
-    var stretch: Float = 1f
+    var stretch: Float = 1f,
+    var glowOn: Boolean = false,
+    var glowColor: Int = 0xFFFFFFFF.toInt(),
+    var glowSize: Float = 0.5f,
+    var shadowOn: Boolean = false,
+    var shadowColor: Int = 0xFF000000.toInt(),
+    var shadowSize: Float = 0.5f
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("on", on); put("font", font); put("size", size.toDouble()); put("spacing", spacing.toDouble())
         put("lineGap", lineGap.toDouble()); put("c1", c1); put("c2", c2); put("c3", c3)
         put("alpha", alpha.toDouble()); put("dx", dx.toDouble()); put("dy", dy.toDouble())
         put("rot", rot.toDouble()); put("fmt", fmt); put("text", text); put("caps", caps); put("front", front); put("stretch", stretch.toDouble())
+        put("glowOn", glowOn); put("glowColor", glowColor); put("glowSize", glowSize.toDouble())
+        put("shadowOn", shadowOn); put("shadowColor", shadowColor); put("shadowSize", shadowSize.toDouble())
     }
 
     fun load(j: JSONObject) {
@@ -211,6 +219,8 @@ class TextLayer(
         c1 = j.optInt("c1", c1); c2 = j.optInt("c2", c2); c3 = j.optInt("c3", c3)
         alpha = j.f("alpha", alpha); dx = j.f("dx", dx); dy = j.f("dy", dy); rot = j.f("rot", rot)
         fmt = j.optInt("fmt", fmt); text = j.optString("text", text); caps = j.optBoolean("caps", caps); front = j.optBoolean("front", front); stretch = j.f("stretch", stretch)
+        glowOn = j.optBoolean("glowOn", glowOn); glowColor = j.optInt("glowColor", glowColor); glowSize = j.f("glowSize", glowSize)
+        shadowOn = j.optBoolean("shadowOn", shadowOn); shadowColor = j.optInt("shadowColor", shadowColor); shadowSize = j.f("shadowSize", shadowSize)
     }
 }
 
