@@ -295,7 +295,7 @@ class Scene {
     private fun drawLayer(c: Canvas, w: Int, h: Int, L: TextLayer, lines: List<List<Seg>>,
                           topFrac: Float, ox: Float, oy: Float, cap: Float,
                           ref: FloatArray?, dry: Boolean): FloatArray {
-        if (lines.isEmpty()) return floatArrayOf(0f, 0f, 0f, 0f)
+        if (lines.isEmpty()) return FloatArray(9)
         val p = paint
         p.reset()
         p.isAntiAlias = true
@@ -332,21 +332,23 @@ class Scene {
         val blockH = adv * (lines.size - 1) + base
         var pivotY = top + blockH / 2f
         var rotA = L.rot
-        if (L.anchor != 0 && ref != null) {
+        if (L.anchor != 0 && ref != null && ref.size >= 9) {
             val gap = L.gap * h
-            val rl = ref[0]; val rt = ref[1]; val rr = ref[2]; val rb = ref[3]
-            var cX: Float; var cY: Float
-            when (L.anchor) {
-                1, 2 -> {
-                    cX = when (L.align) { -1 -> rl + wTxt / 2f; 1 -> rr - wTxt / 2f; else -> (rl + rr) / 2f }
-                    cY = if (L.anchor == 1) rt - gap - inkHeight / 2f else rb + gap + inkHeight / 2f
-                }
-                else -> {
-                    cY = when (L.align) { -1 -> rt + wTxt / 2f; 1 -> rb - wTxt / 2f; else -> (rt + rb) / 2f }
-                    cX = if (L.anchor == 3) rl - gap - inkHeight / 2f else rr + gap + inkHeight / 2f
-                    rotA += if (L.anchor == 3) -90f else 90f
-                }
+            val rc = ref[4]; val hwC = ref[5]; val hhC = ref[6] / 2f
+            val ra = Math.toRadians(rc.toDouble()); val c0 = Math.cos(ra).toFloat(); val s0 = Math.sin(ra).toFloat()
+            val al = L.align.toFloat()
+            var lx: Float; var ly: Float
+            if (L.anchor == 1 || L.anchor == 2) {
+                lx = al * (hwC - wTxt / 2f)
+                ly = (hhC + gap + inkHeight / 2f) * (if (L.anchor == 1) -1f else 1f)
+            } else {
+                ly = al * (hhC - wTxt / 2f)
+                lx = (hwC + gap + inkHeight / 2f) * (if (L.anchor == 3) -1f else 1f)
+                rotA += if (L.anchor == 3) -90f else 90f
             }
+            rotA += rc
+            val cX = ref[7] + lx * c0 - ly * s0
+            val cY = ref[8] + lx * s0 + ly * c0
             cx = cX + L.dx * w + ox
             val cy = cY + L.dy * h + oy
             top = cy - (inkOff + inkHeight / 2f)
@@ -365,7 +367,9 @@ class Scene {
             val ry = pivotY + px * sn + py * cs
             bl = minOf(bl, rx); br = maxOf(br, rx); bt = minOf(bt, ry); bb = maxOf(bb, ry)
         }
-        if (dry) return floatArrayOf(bl, bt, br, bb)
+        val dyl = inkT + inkHeight / 2f - pivotY
+        val info = floatArrayOf(bl, bt, br, bb, rotA, hw, inkHeight, cx - dyl * sn, pivotY + dyl * cs)
+        if (dry) return info
         c.save()
         c.rotate(rotA, cx, pivotY)
         if (L.tiltX != 0f || L.tiltY != 0f) c.concat(perspective(cx, pivotY, L.tiltX, L.tiltY, w.toFloat()))
@@ -403,6 +407,6 @@ class Scene {
             y += adv
         }
         c.restore()
-        return floatArrayOf(bl, bt, br, bb)
+        return info
     }
 }

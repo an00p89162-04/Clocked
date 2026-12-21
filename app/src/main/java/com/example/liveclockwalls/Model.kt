@@ -14,7 +14,7 @@ object Opts {
     )
     val DATE_FORMATS = listOf(
         "dd MMM yyyy", "MMM dd, yyyy", "yyyy-MM-dd", "dd/MM/yyyy",
-        "dd.MM.yyyy", "EEEE, MMM dd", "EEE dd MMM", "MMMM dd", "dd MMMM", "EEEE"
+        "dd.MM.yyyy", "EEEE, MMM dd", "EEE dd MMM", "MMMM dd", "dd MMMM", "EEEE", "dd EEE"
     )
     val FX = listOf("None", "Rain", "Snow", "Sakura")
     val PALETTE = intArrayOf(
@@ -296,7 +296,7 @@ object Screen {
 object Prefs {
     /** Bump this whenever the built-in styles/fonts change: older saved settings are then dropped
      *  once so the new defaults show up (saved settings store font indices, which would be stale). */
-    const val CFG_VER = 7
+    const val CFG_VER = 8
 
     fun sp(c: Context): SharedPreferences = c.getSharedPreferences("prefs", Context.MODE_PRIVATE)
 

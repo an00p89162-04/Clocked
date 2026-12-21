@@ -10,7 +10,7 @@
  "c1": "#F3EFE6",
  "c2": "#BFCADB",
  "dateColor": "#F3EFE6",
- "dateSize": 0.9,
+ "dateSize": 1.0,
  "dateDx": 0,
  "dateSpacing": 0.35,
  "fontFile": "font194.otf",
@@ -21,11 +21,11 @@
  "tiltX": 0,
  "tiltY": 0,
  "skew": 0,
- "dateFmt": 6,
+ "dateFmt": 10,
  "dateSkew": 0,
  "dateTiltX": 0,
  "dateTiltY": 0,
  "dateFront": false,
- "dateAnchor": 1,
+ "dateAnchor": 4,
  "dateAlign": -1
 }
