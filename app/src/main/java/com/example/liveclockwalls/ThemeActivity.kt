@@ -43,7 +43,7 @@ class ThemeActivity : Activity() {
                     setColor(P.chip); cornerRadius = dp(14).toFloat()
                     if (i == cur) setStroke(dp(2), P.sel)
                 }
-                setOnClickListener { Theme.set(this@SettingsActivity, i); recreate() }
+                setOnClickListener { Theme.set(this@ThemeActivity, i); recreate() }
             }
             val dots = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             listOf(t.bg, t.chip, t.sel, t.apply).forEach { col ->
