@@ -5,7 +5,7 @@ the app still builds and works; the Login screen just says login is not set up.
 
 1. Go to https://console.firebase.google.com -> Add project (any name, analytics off is fine).
 2. Project overview -> Add app -> Android.
-   - Package name: `com.example.liveclockwalls`
+   - Package name: `com.clocked.app`
    - Debug signing certificate SHA-1: `2D:CA:71:C4:40:DF:80:26:CD:87:0A:53:A0:74:03:86:00:D6:0F:6E`
      (this is the key committed as `app/clocked-debug.keystore`)
 3. Download `google-services.json` and put it in the `app/` folder of the repo
