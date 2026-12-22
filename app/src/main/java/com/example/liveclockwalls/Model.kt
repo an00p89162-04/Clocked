@@ -197,6 +197,7 @@ class TextLayer(
     var caps: Boolean = false,
     var front: Boolean = false,
     var stretch: Float = 1f,
+    var stretchY: Float = 1f,
     var skew: Float = 0f,
     var tiltX: Float = 0f,
     var tiltY: Float = 0f,
@@ -214,7 +215,7 @@ class TextLayer(
         put("on", on); put("font", font); put("size", size.toDouble()); put("spacing", spacing.toDouble())
         put("lineGap", lineGap.toDouble()); put("c1", c1); put("c2", c2); put("c3", c3)
         put("alpha", alpha.toDouble()); put("dx", dx.toDouble()); put("dy", dy.toDouble())
-        put("rot", rot.toDouble()); put("fmt", fmt); put("text", text); put("caps", caps); put("front", front); put("stretch", stretch.toDouble())
+        put("rot", rot.toDouble()); put("fmt", fmt); put("text", text); put("caps", caps); put("front", front); put("stretch", stretch.toDouble()); put("stretchY", stretchY.toDouble())
         put("glowC", org.json.JSONArray(glowC.toList())); put("glowS", org.json.JSONArray(glowS.map { it.toDouble() }))
         put("strokeC", org.json.JSONArray(strokeC.toList())); put("strokeS", org.json.JSONArray(strokeS.map { it.toDouble() }))
         put("anchor", anchor); put("align", align); put("gap", gap.toDouble())
@@ -226,7 +227,7 @@ class TextLayer(
         spacing = j.f("spacing", spacing); lineGap = j.f("lineGap", lineGap)
         c1 = j.optInt("c1", c1); c2 = j.optInt("c2", c2); c3 = j.optInt("c3", c3)
         alpha = j.f("alpha", alpha); dx = j.f("dx", dx); dy = j.f("dy", dy); rot = j.f("rot", rot)
-        fmt = j.optInt("fmt", fmt); text = j.optString("text", text); caps = j.optBoolean("caps", caps); front = j.optBoolean("front", front); stretch = j.f("stretch", stretch)
+        fmt = j.optInt("fmt", fmt); text = j.optString("text", text); caps = j.optBoolean("caps", caps); front = j.optBoolean("front", front); stretch = j.f("stretch", stretch); stretchY = j.f("stretchY", stretchY)
         j.optJSONArray("glowC")?.let { for (i in 0..2) glowC[i] = it.optInt(i, glowC[i]) }
         j.optJSONArray("glowS")?.let { for (i in 0..2) glowS[i] = it.optDouble(i, glowS[i].toDouble()).toFloat() }
         j.optJSONArray("strokeC")?.let { for (i in 0..2) strokeC[i] = it.optInt(i, strokeC[i]) }

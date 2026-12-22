@@ -325,7 +325,9 @@ class Scene {
         val adv = advU * size
         val base = maxOf(0.8f, upU) * size
         val wTxt = maxW * size / 100f * L.stretch
-        val inkHeight = adv * (lines.size - 1) + hU * size
+        val sy = L.stretchY
+        val inkHeight = (adv * (lines.size - 1) + hU * size) * sy   // on-screen ink height
+        val inkHeightRaw = inkHeight / sy
         val inkOff = base - upU * size              // block top -> ink top
         var cx = w / 2f + L.dx * w + ox
         var top = topFrac * h + L.dy * h + oy
@@ -351,29 +353,29 @@ class Scene {
             val cY = ref[8] + lx * s0 + ly * c0
             cx = cX + L.dx * w + ox
             val cy = cY + L.dy * h + oy
-            top = cy - (inkOff + inkHeight / 2f)
+            top = cy - (inkOff + inkHeightRaw / 2f)
             pivotY = cy
         }
         // ink box after rotation (perspective ignored)
         val hw = wTxt / 2f
         val inkT = top + inkOff
-        val inkB = inkT + inkHeight
+        val inkB = inkT + inkHeightRaw
         val rad = Math.toRadians(rotA.toDouble()); val cs = Math.cos(rad).toFloat(); val sn = Math.sin(rad).toFloat()
         var bl = Float.MAX_VALUE; var bt = Float.MAX_VALUE; var br = -Float.MAX_VALUE; var bb = -Float.MAX_VALUE
         for (k in 0 until 4) {
             val px = if (k % 2 == 0) -hw else hw
-            val py = (if (k < 2) inkT else inkB) - pivotY
+            val py = ((if (k < 2) inkT else inkB) - pivotY) * sy
             val rx = cx + px * cs - py * sn
             val ry = pivotY + px * sn + py * cs
             bl = minOf(bl, rx); br = maxOf(br, rx); bt = minOf(bt, ry); bb = maxOf(bb, ry)
         }
-        val dyl = inkT + inkHeight / 2f - pivotY
+        val dyl = (inkT + inkHeightRaw / 2f - pivotY) * sy
         val info = floatArrayOf(bl, bt, br, bb, rotA, hw, inkHeight, cx - dyl * sn, pivotY + dyl * cs)
         if (dry) return info
         c.save()
         c.rotate(rotA, cx, pivotY)
         if (L.tiltX != 0f || L.tiltY != 0f) c.concat(perspective(cx, pivotY, L.tiltX, L.tiltY, w.toFloat()))
-        if (L.stretch != 1f) c.scale(L.stretch, 1f, cx, pivotY)
+        if (L.stretch != 1f || sy != 1f) c.scale(L.stretch, sy, cx, pivotY)
         if (L.skew != 0f) { c.translate(cx, pivotY); c.skew(L.skew, 0f); c.translate(-cx, -pivotY) }
         var y = top + base
         for (ln in lines) {

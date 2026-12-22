@@ -26,12 +26,13 @@ class EditorActivity : Activity() {
     private lateinit var mainBar: LinearLayout
     private lateinit var subBar: LinearLayout
     private lateinit var content: LinearLayout
-    private lateinit var heart: TextView
+    private lateinit var heart: HeartView
+    private val P by lazy { Theme.get(this) }
     private var mainTab = 0
     private var subTab = 0
 
-    private val BLUE = 0xFF485A91.toInt()
-    private val LIGHT = 0xFFE3E3EE.toInt()
+    private val BLUE get() = P.sel
+    private val LIGHT get() = P.chip
     private val mainNames = listOf("Clock", "Date", "Text", "Effects", "Parallax", "Colorize")
 
     private fun subNames(m: Int): List<String> = when (m) {
@@ -49,6 +50,7 @@ class EditorActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        Theme.setup(this)
         super.onCreate(savedInstanceState)
         Fonts.init(this)
         wall = Walls.find(this, intent.getStringExtra("id"))
@@ -56,7 +58,7 @@ class EditorActivity : Activity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFFF8F8FF.toInt())
+            setBackgroundColor(P.bg)
         }
 
         // top bar
@@ -65,20 +67,19 @@ class EditorActivity : Activity() {
             setPadding(dp(8), dp(6), dp(12), dp(6))
         }
         top.addView(TextView(this).apply {
-            text = "\u2039"; textSize = 36f; setTextColor(0xFF111111.toInt()); setPadding(dp(8), 0, dp(12), dp(4))
+            text = "\u2039"; textSize = 36f; setTextColor(P.text); setPadding(dp(8), 0, dp(12), dp(4))
             setOnClickListener { finish() }
         })
         top.addView(TextView(this).apply {
-            text = wall.name; textSize = 20f; setTextColor(0xFF111111.toInt()); gravity = Gravity.CENTER
+            text = wall.name; textSize = 20f; setTextColor(P.text); gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        heart = TextView(this).apply {
-            textSize = 26f; setPadding(dp(10), 0, dp(14), 0)
+        heart = HeartView(this, P.text).apply {
             setOnClickListener { Prefs.toggleFav(this@EditorActivity, wall.id); updateHeart() }
         }
-        top.addView(heart)
+        top.addView(heart, LinearLayout.LayoutParams(dp(44), dp(44)).apply { setMargins(dp(6), 0, dp(10), 0) })
         top.addView(TextView(this).apply {
             text = "Apply"; textSize = 16f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
-            setPadding(dp(22), dp(10), dp(22), dp(10)); background = roundBg(BLUE, 24f)
+            setPadding(dp(22), dp(10), dp(22), dp(10)); background = roundBg(P.apply, 24f)
             setOnClickListener { applyWallpaper() }
         })
         root.addView(top)
@@ -96,7 +97,7 @@ class EditorActivity : Activity() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = GradientDrawable().apply {
-                setColor(0xFFEDEDF7.toInt())
+                setColor(P.panel)
                 cornerRadii = floatArrayOf(dp(28).toFloat(), dp(28).toFloat(), dp(28).toFloat(), dp(28).toFloat(), 0f, 0f, 0f, 0f)
             }
             setPadding(dp(10), dp(12), dp(10), 0)
@@ -106,7 +107,7 @@ class EditorActivity : Activity() {
         val mainRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         mainRow.addView(mainScroll, LinearLayout.LayoutParams(0, -2, 1f))
         mainRow.addView(TextView(this).apply {
-            text = "\u27F2"; textSize = 26f; setTextColor(0xFF111111.toInt()); setPadding(dp(14), 0, dp(10), 0)
+            text = "\u27F2"; textSize = 26f; setTextColor(P.text); setPadding(dp(14), 0, dp(10), 0)
             setOnClickListener { resetAll() }
         })
         panel.addView(mainRow)
@@ -118,6 +119,7 @@ class EditorActivity : Activity() {
         root.addView(panel, LinearLayout.LayoutParams(-1, 0, 1f))
 
         setContentView(root)
+        Theme.bars(this)
         showTabs()
     }
 
@@ -127,8 +129,7 @@ class EditorActivity : Activity() {
     // ---------- actions ----------
     private fun updateHeart() {
         val fav = Prefs.isFav(this, wall.id)
-        heart.text = if (fav) "\u2665" else "\u2661"
-        heart.setTextColor(if (fav) 0xFFE53935.toInt() else 0xFF111111.toInt())
+        heart.fav = fav
     }
 
     private fun changed() {
@@ -187,7 +188,7 @@ class EditorActivity : Activity() {
             val on = i == mainTab
             mainBar.addView(TextView(this).apply {
                 text = n; textSize = 15f
-                setTextColor(if (on) Color.WHITE else 0xFF333333.toInt())
+                setTextColor(if (on) P.selText else P.chipText)
                 background = roundBg(if (on) BLUE else LIGHT, 20f)
                 setPadding(dp(16), dp(10), dp(16), dp(10))
                 setOnClickListener { mainTab = i; subTab = 0; showTabs() }
@@ -198,7 +199,7 @@ class EditorActivity : Activity() {
             val on = i == subTab
             subBar.addView(TextView(this).apply {
                 text = n; textSize = 15f
-                setTextColor(if (on) BLUE else 0xFF777777.toInt())
+                setTextColor(if (on) P.sel else P.sub)
                 if (on) setTypeface(typeface, Typeface.BOLD)
                 setPadding(dp(14), dp(8), dp(14), dp(8))
                 setOnClickListener { subTab = i; showTabs() }
@@ -230,7 +231,7 @@ class EditorActivity : Activity() {
                     add(label("Text"))
                     add(EditText(this).apply {
                         setText(L.text); hint = "Type something"
-                        background = roundBg(0xFFF6F6FC.toInt(), 12f)
+                        background = roundBg(P.card, 12f)
                         setPadding(dp(14), dp(10), dp(14), dp(10))
                         addTextChangedListener(object : TextWatcher {
                             override fun afterTextChanged(s: Editable?) { L.text = s?.toString() ?: ""; changed() }
@@ -294,6 +295,7 @@ class EditorActivity : Activity() {
             else -> {
                 add(slider("Rotation angle", -180f, 180f, L.rot, "%.0f") { L.rot = it; changed() })
                 add(slider("Horizontal stretch", 0.3f, 3f, L.stretch) { L.stretch = it; changed() })
+                add(slider("Vertical stretch", 0.3f, 3f, L.stretchY) { L.stretchY = it; changed() })
                 add(slider("Skew", -0.8f, 0.8f, L.skew) { L.skew = it; changed() })
                 add(slider("Perspective (left-right)", -60f, 60f, L.tiltY, "%.0f") { L.tiltY = it; changed() })
                 add(slider("Perspective (up-down)", -60f, 60f, L.tiltX, "%.0f") { L.tiltX = it; changed() })
@@ -339,7 +341,7 @@ class EditorActivity : Activity() {
         add(slider("Brightness", -0.5f, 0.5f, cfg.bright) { cfg.bright = it; changed() })
         add(slider("Contrast", 0.5f, 1.5f, cfg.contrast) { cfg.contrast = it; changed() })
         add(TextView(this).apply {
-            text = "Reset colors"; gravity = Gravity.CENTER; textSize = 15f; setTextColor(Color.WHITE)
+            text = "Reset colors"; gravity = Gravity.CENTER; textSize = 15f; setTextColor(P.selText)
             background = roundBg(BLUE, 16f); setPadding(0, dp(12), 0, dp(12))
             setOnClickListener { cfg.hue = 0f; cfg.sat = 1f; cfg.bright = 0f; cfg.contrast = 1f; changed(); showTabs() }
         })
@@ -347,15 +349,15 @@ class EditorActivity : Activity() {
 
     // ---------- UI builders ----------
     private fun label(t: String) = TextView(this).apply {
-        text = t; textSize = 13f; setTextColor(0xFF555B7A.toInt()); setPadding(dp(4), dp(10), 0, dp(2))
+        text = t; textSize = 13f; setTextColor(P.sub); setPadding(dp(4), dp(10), 0, dp(2))
     }
 
     private fun toggle(title: String, value: Boolean, onChange: (Boolean) -> Unit): View {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(10), dp(12), dp(10)); background = roundBg(0xFFF6F6FC.toInt(), 16f)
+            setPadding(dp(16), dp(10), dp(12), dp(10)); background = roundBg(P.card, 16f)
         }
-        row.addView(TextView(this).apply { text = title; textSize = 16f; setTextColor(0xFF111111.toInt()) },
+        row.addView(TextView(this).apply { text = title; textSize = 16f; setTextColor(P.text) },
             LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(Switch(this).apply {
             isChecked = value
@@ -375,22 +377,22 @@ class EditorActivity : Activity() {
             orientation = LinearLayout.VERTICAL; setPadding(dp(6), dp(6), dp(6), dp(2))
         }
         val head = TextView(this).apply {
-            textSize = 14f; setTextColor(0xFF222222.toInt())
+            textSize = 14f; setTextColor(P.text)
         }
         val sb = SeekBar(this)
         sb.max = n
         sb.progress = Math.round((value - lo) / step).coerceIn(0, n)
         // thick track + big round thumb
         // Slim fixed-height track (8dp) centred vertically; the thumb does not control its thickness
-        val track = GradientDrawable().apply { setColor(0xFFC9CCD6.toInt()); cornerRadius = dp(4).toFloat() }
-        val prog = GradientDrawable().apply { setColor(0xFF00897B.toInt()); cornerRadius = dp(4).toFloat() }
+        val track = GradientDrawable().apply { setColor(P.chip); cornerRadius = dp(4).toFloat() }
+        val prog = GradientDrawable().apply { setColor(P.sel); cornerRadius = dp(4).toFloat() }
         val layers = android.graphics.drawable.LayerDrawable(arrayOf(
             track, android.graphics.drawable.ClipDrawable(prog, Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL)))
         layers.setId(0, android.R.id.background); layers.setId(1, android.R.id.progress)
         for (i in 0..1) { layers.setLayerGravity(i, Gravity.CENTER_VERTICAL); layers.setLayerHeight(i, dp(8)) }
         sb.progressDrawable = layers
         sb.splitTrack = false
-        sb.thumb = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF00897B.toInt()); setSize(dp(24), dp(24)) }
+        sb.thumb = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(P.sel); setSize(dp(24), dp(24)) }
         sb.thumbOffset = 0
         sb.setPadding(dp(14), dp(10), dp(14), dp(10))
         fun valueAt(p: Int) = lo + p * step
@@ -413,7 +415,7 @@ class EditorActivity : Activity() {
         }
         fun stepBtn(t: String, d: Int) = TextView(this).apply {
             text = t; textSize = 22f; gravity = Gravity.CENTER
-            setTextColor(Color.WHITE); background = roundBg(BLUE, 20f)
+            setTextColor(P.selText); background = roundBg(BLUE, 20f)
             setOnClickListener { nudge(d) }
         }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -434,7 +436,7 @@ class EditorActivity : Activity() {
             btns.forEachIndexed { i, b ->
                 val on = i == sel
                 b.background = roundBg(if (on) BLUE else LIGHT, 14f)
-                b.setTextColor(if (on) Color.WHITE else 0xFF222222.toInt())
+                b.setTextColor(if (on) P.selText else P.chipText)
             }
         }
         labels.forEachIndexed { i, s ->
@@ -465,8 +467,8 @@ class EditorActivity : Activity() {
             cells.forEachIndexed { i, c ->
                 val on = i == sel
                 c.background = roundBg(if (on) BLUE else LIGHT, 14f)
-                (c.getChildAt(0) as TextView).setTextColor(if (on) Color.WHITE else 0xFF222222.toInt())
-                (c.getChildAt(1) as TextView).setTextColor(if (on) 0xFFDDE6FF.toInt() else 0xFF666666.toInt())
+                (c.getChildAt(0) as TextView).setTextColor(if (on) P.selText else P.chipText)
+                (c.getChildAt(1) as TextView).setTextColor(if (on) P.selText else P.sub)
             }
         }
         Fonts.names.forEachIndexed { i, nm ->

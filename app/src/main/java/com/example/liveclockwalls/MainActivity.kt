@@ -26,6 +26,7 @@ class MainActivity : Activity() {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        Theme.setup(this)
         super.onCreate(savedInstanceState)
         Fonts.init(this)
     }
@@ -40,6 +41,7 @@ class MainActivity : Activity() {
     }
 
     private fun build() {
+        val P = Theme.get(this)
         val walls = Walls.all(this)
         val is24 = DateFormat.is24HourFormat(this)
         val pad = dp(12)
@@ -49,18 +51,23 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad, pad, pad)
-            setBackgroundColor(0xFFF8F8FF.toInt())
+            setBackgroundColor(P.bg)
         }
 
         // header
         val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         header.addView(TextView(this).apply {
-            text = "Clocked"; textSize = 24f; setTextColor(0xFF1A1F3C.toInt())
+            text = "Clocked"; textSize = 24f; setTextColor(P.text)
             setPadding(margin, dp(8), margin, dp(8))
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         header.addView(TextView(this).apply {
-            text = "+ My photo"; textSize = 14f; setTextColor(Color.WHITE)
-            setPadding(dp(14), dp(8), dp(14), dp(8)); background = roundBg(0xFF485A91.toInt(), 20)
+            text = "\u2699"; textSize = 22f; setTextColor(P.text)
+            setPadding(dp(10), dp(4), dp(14), dp(4))
+            setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }
+        })
+        header.addView(TextView(this).apply {
+            text = "+ My photo"; textSize = 14f; setTextColor(P.selText)
+            setPadding(dp(14), dp(8), dp(14), dp(8)); background = roundBg(P.sel, 20)
             setOnClickListener { pickImage(REQ_BG) }
         })
         root.addView(header)
@@ -73,8 +80,8 @@ class MainActivity : Activity() {
             val on = cat == curCat
             catRow.addView(TextView(this).apply {
                 text = cat; textSize = 14f
-                setTextColor(if (on) Color.WHITE else 0xFF222222.toInt())
-                background = roundBg(if (on) 0xFF485A91.toInt() else 0xFFE3E3EE.toInt(), 18)
+                setTextColor(if (on) P.selText else P.chipText)
+                background = roundBg(if (on) P.sel else P.chip, 18)
                 setPadding(dp(16), dp(8), dp(16), dp(8))
                 setOnClickListener { curCat = cat; build() }
             }, LinearLayout.LayoutParams(-2, -2).apply { setMargins(margin, 0, margin, 0) })
@@ -92,6 +99,7 @@ class MainActivity : Activity() {
         }
         if (shown.isEmpty()) {
             root.addView(TextView(this).apply {
+                setTextColor(P.sub)
                 text = if (curCat == "Mine") "Tap \"+ My photo\" to add your own wallpaper." else "Nothing here yet."
                 setPadding(margin, dp(24), margin, dp(24))
             })
@@ -115,13 +123,17 @@ class MainActivity : Activity() {
                 if (wall.own) setOnLongClickListener { confirmDelete(wall); true }
             })
             cell.addView(TextView(this).apply {
-                text = (if (Prefs.isFav(this@MainActivity, wall.id)) "\u2665 " else "") + wall.name
+                val fav = Prefs.isFav(this@MainActivity, wall.id)
+                val sp = android.text.SpannableString((if (fav) "\u2665 " else "") + wall.name)
+                if (fav) sp.setSpan(android.text.style.ForegroundColorSpan(0xFFE53935.toInt()), 0, 1, 0)
+                text = sp; setTextColor(P.text)
                 gravity = Gravity.CENTER; setPadding(0, margin, 0, margin)
             })
             grid.addView(cell)
         }
         root.addView(grid)
-        setContentView(ScrollView(this).apply { addView(root) })
+        setContentView(ScrollView(this).apply { setBackgroundColor(P.bg); addView(root) })
+        Theme.bars(this)
     }
 
     private fun confirmDelete(wall: Wall) {
