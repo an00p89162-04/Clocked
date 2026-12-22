@@ -314,6 +314,7 @@ object Prefs {
 
     fun saveCfg(c: Context, w: Wall, cfg: Cfg) {
         sp(c).edit().putString("cfg_" + w.id, cfg.toJson().toString()).putInt("ver_" + w.id, CFG_VER).apply()
+        Cloud.schedule(c)
     }
 
     fun resetCfg(c: Context, w: Wall) {
@@ -327,6 +328,7 @@ object Prefs {
         val set = HashSet<String>(sp(c).getStringSet("favs", emptySet()) ?: emptySet())
         val now = if (set.contains(id)) { set.remove(id); false } else { set.add(id); true }
         sp(c).edit().putStringSet("favs", set).apply()
+        Cloud.schedule(c)
         return now
     }
 }

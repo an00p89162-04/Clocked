@@ -386,14 +386,14 @@ class EditorActivity : Activity() {
             onChange(valueAt(p))
         }
         fun stepBtn(t: String, d: Int) = TextView(this).apply {
-            text = t; textSize = 22f; gravity = Gravity.CENTER
-            setTextColor(P.selText); background = roundBg(BLUE, 20f)
+            text = t; textSize = 17f; gravity = Gravity.CENTER
+            setTextColor(P.selText); background = roundBg(BLUE, 16f)
             setOnClickListener { nudge(d) }
         }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        row.addView(stepBtn("\u2212", -1), LinearLayout.LayoutParams(dp(40), dp(40)))
+        row.addView(stepBtn("\u2212", -1), LinearLayout.LayoutParams(dp(30), dp(30)))
         row.addView(sb, LinearLayout.LayoutParams(0, -2, 1f))
-        row.addView(stepBtn("+", 1), LinearLayout.LayoutParams(dp(40), dp(40)))
+        row.addView(stepBtn("+", 1), LinearLayout.LayoutParams(dp(30), dp(30)))
         box.addView(head)
         box.addView(row)
         return box

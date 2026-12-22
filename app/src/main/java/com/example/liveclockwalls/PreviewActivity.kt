@@ -77,6 +77,7 @@ class PreviewActivity : Activity() {
         if (which == 0 || which == 2) ed.putString("active_lock", wall.id)
         if (which == 1 || which == 2) ed.putString("active_home", wall.id)
         ed.putString("active", wall.id).apply()
+        Cloud.schedule(this)
         val info = try { WallpaperManager.getInstance(this).wallpaperInfo } catch (e: Throwable) { null }
         if (info?.packageName == packageName) {
             Toast.makeText(this, "Wallpaper set", Toast.LENGTH_SHORT).show()

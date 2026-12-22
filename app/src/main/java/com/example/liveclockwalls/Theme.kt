@@ -28,7 +28,7 @@ object Theme {
 
     fun index(ctx: Context): Int = Prefs.sp(ctx).getInt("theme", 0).coerceIn(0, all.size - 1)
     fun get(ctx: Context): Pal = all[index(ctx)]
-    fun set(ctx: Context, i: Int) { Prefs.sp(ctx).edit().putInt("theme", i).apply() }
+    fun set(ctx: Context, i: Int) { Prefs.sp(ctx).edit().putInt("theme", i).apply(); Cloud.schedule(ctx) }
 
     /** Call first thing in onCreate (before super.onCreate): picks the dark/light base theme. */
     fun setup(a: Activity) {
