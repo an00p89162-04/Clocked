@@ -123,7 +123,9 @@ class EditorActivity : Activity() {
         showTabs()
     }
 
-    override fun onResume() { super.onResume(); preview.startSensors() }
+    override fun onResume() {
+        super.onResume(); preview.startSensors()
+    }
     override fun onPause() { super.onPause(); preview.stopSensors() }
 
     // ---------- actions ----------
@@ -145,40 +147,10 @@ class EditorActivity : Activity() {
         showTabs()
     }
 
-    /** Asks every time: lock screen only / home screen only / both. */
+    /** Opens the full-screen preview; the Lock / Home / Both choice is made there with "Set wallpaper". */
     private fun applyWallpaper() {
         Prefs.saveCfg(this, wall, cfg)
-        val items = arrayOf("Set as Lock screen only", "Set as Home screen only", "Set as Home screen & Lock screen")
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Apply wallpaper")
-            .setItems(items) { _, which -> doApply(which) }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    private fun doApply(which: Int) {   // 0 lock, 1 home, 2 both
-        val sp = Prefs.sp(this)
-        val prev = sp.getString("active", null)
-        val ed = sp.edit()
-        // the screen that is not being changed keeps what it showed before
-        if (sp.getString("active_home", null) == null && prev != null) ed.putString("active_home", prev)
-        if (sp.getString("active_lock", null) == null && prev != null) ed.putString("active_lock", prev)
-        if (which == 0 || which == 2) ed.putString("active_lock", wall.id)
-        if (which == 1 || which == 2) ed.putString("active_home", wall.id)
-        ed.putString("active", wall.id).apply()
-        val info = try { WallpaperManager.getInstance(this).wallpaperInfo } catch (e: Throwable) { null }
-        if (info?.packageName == packageName) {
-            android.widget.Toast.makeText(this, "Applied", android.widget.Toast.LENGTH_SHORT).show()
-            return
-        }
-        android.widget.Toast.makeText(this, "Choose Home screen & Lock screen on the next screen", android.widget.Toast.LENGTH_LONG).show()
-        val component = ComponentName(this, ClockWallpaperService::class.java)
-        try {
-            startActivity(Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-                .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, component))
-        } catch (ex: ActivityNotFoundException) {
-            startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
-        }
+        startActivity(Intent(this, PreviewActivity::class.java).putExtra("id", wall.id))
     }
 
     // ---------- tabs ----------

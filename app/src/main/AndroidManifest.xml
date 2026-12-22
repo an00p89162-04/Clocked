@@ -17,6 +17,7 @@
         </activity>
 
         <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".PreviewActivity" android:exported="false" />
 
         <activity
             android:name=".EditorActivity"

@@ -10,6 +10,7 @@ import android.view.View
 class PreviewView(ctx: Context) : View(ctx) {
     var wall: Wall? = null
     var cfg: Cfg? = null
+    var corner = 34f
     private val scene = Scene()
     private val tilt = Tilt(ctx)
     private val clip = Path()
@@ -21,7 +22,7 @@ class PreviewView(ctx: Context) : View(ctx) {
     override fun onDraw(c: Canvas) {
         val wl = wall ?: return
         val cf = cfg ?: return
-        val r = 34f * resources.displayMetrics.density
+        val r = corner * resources.displayMetrics.density
         clip.reset()
         clip.addRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, Path.Direction.CW)
         c.save()
