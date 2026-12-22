@@ -27,11 +27,32 @@ open class ClockWallpaperService : WallpaperService() {
             }
         }
 
+        private var lockPending = false   // screen went off -> next screen-on is the lock screen
+        private fun isLockedNow(): Boolean =
+            try { (getSystemService(KEYGUARD_SERVICE) as android.app.KeyguardManager).isKeyguardLocked } catch (e: Throwable) { false }
+
+        private val recheck = Runnable {
+            lockPending = false                 // trust the real keyguard state again
+            reload(); drawFrame(); schedule()
+        }
+
+        private val screenReceiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: android.content.Context?, i: android.content.Intent?) {
+                when (i?.action) {
+                    android.content.Intent.ACTION_SCREEN_OFF -> { lockPending = true; handler.removeCallbacks(recheck) }
+                    android.content.Intent.ACTION_USER_PRESENT -> {
+                        lockPending = false; handler.removeCallbacks(recheck)
+                        reload(); drawFrame(); schedule()
+                    }
+                }
+            }
+        }
+
         private val tick = Runnable { drawFrame(); schedule() }
 
         private fun reload() {
             // One shared engine serves both screens, so pick by whether the keyguard (lock screen) is showing.
-            val locked = try { (getSystemService(KEYGUARD_SERVICE) as android.app.KeyguardManager).isKeyguardLocked } catch (e: Throwable) { false }
+            val locked = lockPending || isLockedNow()
             val key = if (isPreview) "active" else if (locked) "active_lock" else "active_home"
             val w = Walls.find(applicationContext, prefs.getString(key, null) ?: prefs.getString("active", null))
             wall = w
@@ -63,11 +84,18 @@ open class ClockWallpaperService : WallpaperService() {
             Fonts.init(applicationContext)
             reload()
             prefs.registerOnSharedPreferenceChangeListener(listener)
+            val f = android.content.IntentFilter().apply {
+                addAction(android.content.Intent.ACTION_SCREEN_OFF); addAction(android.content.Intent.ACTION_USER_PRESENT)
+            }
+            try { registerReceiver(screenReceiver, f) } catch (e: Throwable) { }
         }
 
         override fun onVisibilityChanged(v: Boolean) {
             visible = v
-            if (v) reload()
+            if (v) {
+                reload()
+                if (lockPending) { handler.removeCallbacks(recheck); handler.postDelayed(recheck, 1200L) }
+            }
             updateSensor()
             handler.removeCallbacks(tick)
             if (v) { drawFrame(); schedule() }
@@ -82,6 +110,8 @@ open class ClockWallpaperService : WallpaperService() {
             handler.removeCallbacks(tick)
             tilt.stop()
             prefs.unregisterOnSharedPreferenceChangeListener(listener)
+            handler.removeCallbacks(recheck)
+            try { unregisterReceiver(screenReceiver) } catch (e: Throwable) { }
             super.onDestroy()
         }
 
