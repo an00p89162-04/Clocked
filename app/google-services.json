@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1081357650022",
+    "project_id": "clocked-80566",
+    "storage_bucket": "clocked-80566.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1081357650022:android:8ac858186ee5c4265d85a7",
+        "android_client_info": {
+          "package_name": "com.app.clocked"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1081357650022-56nl18jjckh9fg0nm1fmhd338rm91jc2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.app.clocked",
+            "certificate_hash": "2dca71c440df8026cd870a53a074038600d60f6e"
+          }
+        },
+        {
+          "client_id": "1081357650022-1akrn5tstvo9b7jdjuufki63qbvkudmt.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCpDlIZxqT2s1R7sbgveFbOmQOOAThn6AM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1081357650022-1akrn5tstvo9b7jdjuufki63qbvkudmt.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
