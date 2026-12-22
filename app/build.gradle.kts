@@ -12,7 +12,7 @@ android {
     namespace = "com.example.liveclockwalls"
     compileSdk = 34
     defaultConfig {
-        applicationId = "com.clocked.app"
+        applicationId = "com.app.clocked"
         minSdk = 26
         targetSdk = 34
         versionCode = 1
