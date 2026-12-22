@@ -155,7 +155,7 @@ object Walls {
     // ---------- built-in wallpapers (original art, drawn in code) ----------
     private val builtIn: List<Wall> by lazy {
         listOf(
-            Wall("night", "Night City", "City", 0.10f, mk(Fonts.idx("font133.ttf"), 0xFFFFE0F5.toInt(), 0xFFFF80C8.toInt(), 2),
+            Wall("night", "Night City", "Cities", 0.10f, mk(Fonts.idx("font133.ttf"), 0xFFFFE0F5.toInt(), 0xFFFF80C8.toInt(), 2),
                 bg = { c, w, h ->
                     gradient(c, w, h, 0xFF0B0B2B.toInt(), 0xFFB0408A.toInt())
                     glow(c, w * 0.5f, h * 0.6f, w * 0.7f, 0x66FFB0E0.toInt())

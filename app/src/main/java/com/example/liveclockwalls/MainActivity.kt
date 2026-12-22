@@ -19,6 +19,7 @@ import java.io.FileOutputStream
 
 class MainActivity : Activity() {
     private var curCat = "All"
+    private var catX = 0
     private var pendingDir: File? = null
     private val REQ_BG = 11
     private val REQ_FG = 12
@@ -85,7 +86,7 @@ class MainActivity : Activity() {
                 catRow.addView(FrameLayout(this).apply {
                     background = chipBg
                     addView(HeartView(this@MainActivity, P.text, 0.85f).apply { fav = true }, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
-                    setOnClickListener { curCat = cat; build() }
+                    setOnClickListener { curCat = cat; catX = catScroll.scrollX; build() }
                 }, LinearLayout.LayoutParams(dp(52), dp(36)).apply { setMargins(margin, 0, margin, 0) })
             } else {
                 catRow.addView(TextView(this).apply {
@@ -93,12 +94,13 @@ class MainActivity : Activity() {
                     setTextColor(if (on) P.selText else P.chipText)
                     background = chipBg
                     setPadding(dp(16), dp(8), dp(16), dp(8))
-                    setOnClickListener { curCat = cat; build() }
+                    setOnClickListener { curCat = cat; catX = catScroll.scrollX; build() }
                 }, lp)
             }
         }
         catScroll.addView(catRow)
         root.addView(catScroll)
+        catScroll.post { catScroll.scrollTo(catX, 0) }
 
         // grid
         val shown = walls.filter {
