@@ -60,11 +60,12 @@ class MainActivity : Activity() {
             text = "Clocked"; textSize = 24f; setTextColor(P.text)
             setPadding(margin, dp(8), margin, dp(8))
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        header.addView(TextView(this).apply {
-            text = "\u2699"; textSize = 22f; setTextColor(P.text)
-            setPadding(dp(10), dp(4), dp(14), dp(4))
+        header.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_settings)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setPadding(0, 0, 0, 0)
             setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }
-        })
+        }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(10) })
         header.addView(TextView(this).apply {
             text = "+ My photo"; textSize = 14f; setTextColor(P.selText)
             setPadding(dp(14), dp(8), dp(14), dp(8)); background = roundBg(P.sel, 20)
@@ -78,13 +79,23 @@ class MainActivity : Activity() {
         val catRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(6), 0, dp(6)) }
         cats.forEach { cat ->
             val on = cat == curCat
-            catRow.addView(TextView(this).apply {
-                text = cat; textSize = 14f
-                setTextColor(if (on) P.selText else P.chipText)
-                background = roundBg(if (on) P.sel else P.chip, 18)
-                setPadding(dp(16), dp(8), dp(16), dp(8))
-                setOnClickListener { curCat = cat; build() }
-            }, LinearLayout.LayoutParams(-2, -2).apply { setMargins(margin, 0, margin, 0) })
+            val chipBg = roundBg(if (on) P.sel else P.chip, 18)
+            val lp = LinearLayout.LayoutParams(-2, -2).apply { setMargins(margin, 0, margin, 0) }
+            if (cat == "Favs") {
+                catRow.addView(FrameLayout(this).apply {
+                    background = chipBg
+                    addView(HeartView(this@MainActivity, P.text, 0.85f).apply { fav = true }, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
+                    setOnClickListener { curCat = cat; build() }
+                }, LinearLayout.LayoutParams(dp(52), dp(36)).apply { setMargins(margin, 0, margin, 0) })
+            } else {
+                catRow.addView(TextView(this).apply {
+                    text = cat; textSize = 14f
+                    setTextColor(if (on) P.selText else P.chipText)
+                    background = chipBg
+                    setPadding(dp(16), dp(8), dp(16), dp(8))
+                    setOnClickListener { curCat = cat; build() }
+                }, lp)
+            }
         }
         catScroll.addView(catRow)
         root.addView(catScroll)

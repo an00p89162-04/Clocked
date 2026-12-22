@@ -5,7 +5,7 @@
  "fmt": 2,
  "size": 1.0,
  "dx": 0,
- "dy": 0,
+ "dy": -0.04,
  "lineGap": 1.0,
  "c1": "#FFFFFF",
  "c2": "#111111",
@@ -27,5 +27,6 @@
  "dateTiltY": 0,
  "dateFront": false,
  "dateAnchor": 1,
- "dateAlign": -1
+ "dateAlign": -1,
+ "stretchY": 2.6
 }

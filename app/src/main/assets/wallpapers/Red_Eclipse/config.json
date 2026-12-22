@@ -5,7 +5,7 @@
  "fmt": 2,
  "size": 0.9,
  "dx": 0,
- "dy": 0,
+ "dy": -0.02,
  "lineGap": 1.0,
  "c1": "#FFFFFF",
  "c2": "#FFC2CE",
@@ -16,7 +16,7 @@
  "fontFile": "font235.ttf",
  "dateFontFile": "font64.ttf",
  "rot": -8,
- "dateRot": -8,
+ "dateRot": 0,
  "dateDy": 0,
  "tiltX": 0,
  "tiltY": 0,
@@ -27,5 +27,8 @@
  "dateTiltY": 0,
  "dateFront": false,
  "dateAnchor": 1,
- "dateAlign": 0
+ "dateAlign": 0,
+ "dateGap": 0.04,
+ "stretch": 1.15,
+ "stretchY": 2.8
 }

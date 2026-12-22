@@ -297,7 +297,7 @@ object Screen {
 object Prefs {
     /** Bump this whenever the built-in styles/fonts change: older saved settings are then dropped
      *  once so the new defaults show up (saved settings store font indices, which would be stale). */
-    const val CFG_VER = 8
+    const val CFG_VER = 9
 
     fun sp(c: Context): SharedPreferences = c.getSharedPreferences("prefs", Context.MODE_PRIVATE)
 

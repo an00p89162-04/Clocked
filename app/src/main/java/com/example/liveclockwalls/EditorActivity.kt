@@ -76,7 +76,7 @@ class EditorActivity : Activity() {
         heart = HeartView(this, P.text).apply {
             setOnClickListener { Prefs.toggleFav(this@EditorActivity, wall.id); updateHeart() }
         }
-        top.addView(heart, LinearLayout.LayoutParams(dp(44), dp(44)).apply { setMargins(dp(6), 0, dp(10), 0) })
+        top.addView(heart, LinearLayout.LayoutParams(dp(40), dp(40)).apply { setMargins(dp(4), 0, dp(8), 0) })
         top.addView(TextView(this).apply {
             text = "Apply"; textSize = 16f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
             setPadding(dp(22), dp(10), dp(22), dp(10)); background = roundBg(P.apply, 24f)

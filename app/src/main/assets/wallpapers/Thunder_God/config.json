@@ -16,7 +16,7 @@
  "fontFile": "font87.otf",
  "dateFontFile": "font55.otf",
  "skew": -0.12,
- "dateRot": 0,
+ "dateRot": 7,
  "dateDy": 0,
  "tiltX": 0,
  "tiltY": 0,
@@ -27,5 +27,6 @@
  "dateTiltY": 0,
  "dateFront": false,
  "dateAnchor": 3,
- "dateAlign": 0
+ "dateAlign": 0,
+ "stretch": 1.7
 }

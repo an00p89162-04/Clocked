@@ -47,7 +47,7 @@ object Theme {
 }
 
 /** Rounded, full heart: outline when not a favourite, solid red when it is. */
-class HeartView(ctx: Context, private val outline: Int) : View(ctx) {
+class HeartView(ctx: Context, private val outline: Int, private val fill: Float = 0.62f) : View(ctx) {
     var fav = false
         set(v) { field = v; invalidate() }
     private val path = Path().apply {
@@ -62,7 +62,7 @@ class HeartView(ctx: Context, private val outline: Int) : View(ctx) {
     }
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeJoin = Paint.Join.ROUND }
     override fun onDraw(c: Canvas) {
-        val s = minOf(width, height) / 24f
+        val s = minOf(width, height) / 24f * fill
         c.save()
         c.translate((width - 24f * s) / 2f, (height - 24f * s) / 2f)
         c.scale(s, s)

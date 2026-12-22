@@ -16,7 +16,7 @@
  "fontFile": "font143.otf",
  "dateFontFile": "font34.ttf",
  "rot": -5,
- "dateRot": -5,
+ "dateRot": 0,
  "dateFront": false,
  "dateDy": 0,
  "tiltX": 0,
