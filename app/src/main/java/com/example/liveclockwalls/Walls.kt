@@ -5,6 +5,7 @@ import android.graphics.*
 import java.io.File
 import org.json.JSONObject
 import java.util.Random
+import android.util.LruCache
 
 class Wall(
     val id: String,
@@ -190,6 +191,33 @@ object Walls {
     private fun decodeAsset(ctx: Context, path: String): Bitmap? =
         try { ctx.assets.open(path).use { BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
 
+    // Bundled wallpapers are 1440x3200: decode only as large as the target needs and keep a small LRU
+    // so the gallery (30+ wallpapers) never holds every full-size bitmap in memory.
+    private val assetCache = object : LruCache<String, Bitmap>(128 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+    }
+    private val assetDims = HashMap<String, IntArray>()
+
+    @Synchronized
+    private fun decodeScaled(ctx: Context, path: String, w: Int, h: Int): Bitmap? {
+        return try {
+            val d = assetDims.getOrPut(path) {
+                val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                ctx.assets.open(path).use { BitmapFactory.decodeStream(it, null, o) }
+                intArrayOf(o.outWidth, o.outHeight)
+            }
+            var s = 1
+            while (d[0] / (s * 2) >= w && d[1] / (s * 2) >= h) s *= 2
+            val key = "$path@$s"
+            assetCache.get(key) ?: run {
+                val o2 = BitmapFactory.Options().apply { inSampleSize = s }
+                val b = ctx.assets.open(path).use { BitmapFactory.decodeStream(it, null, o2) }
+                if (b != null) assetCache.put(key, b)
+                b
+            }
+        } catch (e: Throwable) { null }
+    }
+
     /** Per-wallpaper defaults from assets/wallpapers/<Name>/config.json (font index, layout, colours, depth). */
     private fun cfgFromJson(j: JSONObject): () -> Cfg = {
         val c = Cfg()
@@ -217,7 +245,8 @@ object Walls {
     }
 
     /** assets/wallpapers/<Name>/bg.jpg (+ optional subject.png) */
-    private fun fromAssets(ctx: Context): List<Wall> {
+    private fun fromAssets(ctx0: Context): List<Wall> {
+        val app = ctx0.applicationContext; val ctx = app
         val dirs = try { ctx.assets.list("wallpapers") } catch (e: Exception) { null } ?: return emptyList()
         return dirs.sorted().mapNotNull { d ->
             val files = ctx.assets.list("wallpapers/$d") ?: return@mapNotNull null
@@ -226,8 +255,9 @@ object Walls {
                 "bg.png" in files -> "bg.png"
                 else -> return@mapNotNull null
             }
-            val bgL = lazy { decodeAsset(ctx, "wallpapers/$d/$bgName") }
-            val subL = lazy { if ("subject.png" in files) decodeAsset(ctx, "wallpapers/$d/subject.png") else null }
+            val hasSub = "subject.png" in files
+            val bgPath = "wallpapers/$d/$bgName"
+            val subPath = "wallpapers/$d/subject.png"
             val j = try {
                 if ("config.json" in files)
                     JSONObject(ctx.assets.open("wallpapers/$d/config.json").bufferedReader().use { it.readText() })
@@ -237,8 +267,8 @@ object Walls {
                 j?.optString("cat", "")?.ifEmpty { null } ?: "Extra",
                 j?.optDouble("clockTop", 0.12)?.toFloat() ?: 0.12f,
                 if (j != null) cfgFromJson(j) else mk(Fonts.idx("font79.otf"), Color.WHITE, Color.WHITE, 4),
-                bg = { c, w, h -> bgL.value?.let { drawCrop(c, it, w, h) } },
-                subject = { c, w, h -> subL.value?.let { drawCrop(c, it, w, h) } })
+                bg = { c, w, h -> decodeScaled(app, bgPath, w, h)?.let { drawCrop(c, it, w, h) } },
+                subject = if (hasSub) ({ c, w, h -> decodeScaled(app, subPath, w, h)?.let { drawCrop(c, it, w, h) } }) else null)
         }
     }
 }
