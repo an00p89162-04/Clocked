@@ -251,13 +251,15 @@ object Walls {
         return dirs.sorted().mapNotNull { d ->
             val files = ctx.assets.list("wallpapers/$d") ?: return@mapNotNull null
             val bgName = when {
+                "bg.webp" in files -> "bg.webp"
                 "bg.jpg" in files -> "bg.jpg"
                 "bg.png" in files -> "bg.png"
                 else -> return@mapNotNull null
             }
-            val hasSub = "subject.png" in files
+            val subName = when { "subject.webp" in files -> "subject.webp"; "subject.png" in files -> "subject.png"; else -> null }
+            val hasSub = subName != null
             val bgPath = "wallpapers/$d/$bgName"
-            val subPath = "wallpapers/$d/subject.png"
+            val subPath = "wallpapers/$d/${subName ?: "subject.png"}"
             val j = try {
                 if ("config.json" in files)
                     JSONObject(ctx.assets.open("wallpapers/$d/config.json").bufferedReader().use { it.readText() })
