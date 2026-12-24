@@ -63,11 +63,20 @@ class LoginActivity : Activity() {
                 root.addView(btn("Login with Google Account", P.sel, P.selText) { signIn() }, lp)
             }
             else -> {
+                val photo = ImageView(this).apply {
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    Avatar.cached(this@LoginActivity)?.let { setImageBitmap(it) }
+                }
+                root.addView(photo, LinearLayout.LayoutParams(dp(104), dp(104)).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(18) })
+                Avatar.refresh(this, user) { photo.setImageBitmap(it) }
+                if (!user.displayName.isNullOrEmpty()) root.addView(TextView(this).apply {
+                    text = user.displayName; textSize = 20f; setTextColor(P.text); gravity = Gravity.CENTER
+                    setPadding(0, dp(12), 0, 0)
+                })
                 root.addView(TextView(this).apply {
-                    text = "Signed in as\n" + (user.email ?: user.displayName ?: "Google account")
-                    textSize = 16f; setTextColor(P.text); setPadding(dp(14), dp(14), dp(14), dp(14))
-                    background = GradientDrawable().apply { setColor(P.card); cornerRadius = dp(14).toFloat() }
-                }, lp)
+                    text = user.email ?: "Google account"; textSize = 14f; setTextColor(P.sub); gravity = Gravity.CENTER
+                    setPadding(0, dp(2), 0, dp(10))
+                })
                 root.addView(info("Your changes are saved to this account automatically."))
                 root.addView(btn("Sync now", P.apply, 0xFFFFFFFF.toInt()) {
                     Cloud.upload(this) { ok -> toast(if (ok) "Saved to your account" else "Could not save, check internet") }
@@ -75,6 +84,7 @@ class LoginActivity : Activity() {
                 root.addView(btn("Restore from account", P.chip, P.chipText) { askRestore(false) }, lp)
                 root.addView(btn("Sign out", P.chip, P.chipText) {
                     try { FirebaseAuth.getInstance().signOut() } catch (e: Throwable) { }
+                    Avatar.clear(this)
                     recreate()
                 }, lp)
             }

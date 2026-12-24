@@ -16,10 +16,12 @@ import java.util.Locale
 
 /** Always-on style clock: a dim, minimal clock on black that moves a little every minute (screen saver / dock). */
 class ClockDream : DreamService() {
+    companion object { const val K_ON = "aod_on" }
     private var view: AodView? = null
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        if (!Prefs.sp(this).getBoolean(K_ON, true)) { finish(); return }
         setInteractive(false)
         setFullscreen(true)
         setScreenBright(false)

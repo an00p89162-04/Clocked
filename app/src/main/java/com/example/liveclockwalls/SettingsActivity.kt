@@ -35,13 +35,14 @@ class SettingsActivity : Activity() {
         root.addView(top)
         root.addView(View(this), LinearLayout.LayoutParams(-1, dp(12)))
 
-        fun row(title: String, sub: String, target: Class<*>) {
+        fun row(title: String, sub: String, target: Class<*>, icon: android.graphics.Bitmap? = null) {
             val r = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(16), dp(16), dp(16), dp(16))
                 background = GradientDrawable().apply { setColor(P.chip); cornerRadius = dp(16).toFloat() }
                 setOnClickListener { startActivity(Intent(this@SettingsActivity, target)) }
             }
+            if (icon != null) r.addView(ImageView(this).apply { setImageBitmap(icon) }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(14) })
             val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             col.addView(TextView(this).apply { text = title; textSize = 17f; setTextColor(P.chipText) })
             col.addView(TextView(this).apply { text = sub; textSize = 13f; setTextColor(P.sub) })
@@ -73,7 +74,8 @@ class SettingsActivity : Activity() {
         page("Home screen widget", "Clock widget settings", "widget")
         page("Backup & restore", "Save or restore settings and photos", "backup")
         val u = Cloud.user(this)
-        row("Login", if (u != null) (u.email ?: "Signed in") else "Not signed in", LoginActivity::class.java)
+        row("Login", if (u != null) (u.email ?: "Signed in") else "Not signed in", LoginActivity::class.java,
+            if (u != null) Avatar.cached(this) else null)
 
         setContentView(ScrollView(this).apply { setBackgroundColor(P.bg); addView(root) })
         Theme.bars(this)

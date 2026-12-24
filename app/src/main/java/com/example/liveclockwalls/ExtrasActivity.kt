@@ -113,7 +113,20 @@ class ExtrasActivity : Activity() {
         note("Applies to wallpapers that use effects or parallax. Lower speeds use less battery. Changes apply the next time the screen turns on.")
     }
 
+    private fun setDreamEnabled(on: Boolean) {
+        try {
+            packageManager.setComponentEnabledSetting(android.content.ComponentName(this, ClockDream::class.java),
+                if (on) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                android.content.pm.PackageManager.DONT_KILL_APP)
+        } catch (e: Throwable) { }
+    }
+
     private fun aod() {
+        toggle("Always-on clock", ClockDream.K_ON, true) { setDreamEnabled(sp.getBoolean(ClockDream.K_ON, true)); build() }
+        if (!sp.getBoolean(ClockDream.K_ON, true)) {
+            note("Off. Clocked is hidden from the screen saver list. Turn it on to choose it again.")
+            return
+        }
         label("Brightness")
         chips(listOf("Very dim", "Dim", "Medium"), sp.getInt(AodView.K_DIM, 1)) { sp.edit().putInt(AodView.K_DIM, it).apply() }
         label("Clock size")
@@ -134,12 +147,17 @@ class ExtrasActivity : Activity() {
     }
 
     private fun widget() {
+        label("Layout")
+        chips(listOf("Auto", "Stacked", "Side by side"), sp.getInt(ClockWidget.K_STYLE, 0)) {
+            sp.edit().putInt(ClockWidget.K_STYLE, it).apply(); ClockWidget.refresh(this)
+        }
         label("Background")
-        chips(listOf("Transparent", "Dark glass", "Light glass"), sp.getInt(ClockWidget.K_BG, 1)) {
+        chips(listOf("Clear", "Dark", "Light", "Wallpaper"), sp.getInt(ClockWidget.K_BG, 1)) {
             sp.edit().putInt(ClockWidget.K_BG, it).apply(); ClockWidget.refresh(this)
         }
         toggle("Show date", ClockWidget.K_DATE, true) { ClockWidget.refresh(this) }
-        note("To add it: long-press an empty spot on your home screen, tap Widgets, find Clocked and drag it out. Its colours follow the wallpaper you have applied. Android doesn't let widgets use custom fonts, so it uses a clean condensed font.")
+        note("Auto picks stacked for square widgets and side by side for wide ones. \"Wallpaper\" shows a miniature of your wallpaper behind the clock, with the cut-out in front for the depth look. Drag the widget's edges on the home screen to resize it: the clock and wallpaper rescale to fit.")
+        note("To add it: long-press an empty spot on your home screen, tap Widgets, find Clocked and drag it out. Colours follow the wallpaper you have applied. Android doesn't let widgets use custom fonts, so it uses a clean condensed font.")
     }
 
     private fun backup() {
