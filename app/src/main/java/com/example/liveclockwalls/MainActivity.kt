@@ -61,6 +61,11 @@ class MainActivity : Activity() {
             text = "Clocked"; textSize = 24f; setTextColor(P.text)
             setPadding(margin, dp(8), margin, dp(8))
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        header.addView(TextView(this).apply {
+            text = "Store"; textSize = 14f; setTextColor(P.chipText)
+            setPadding(dp(14), dp(8), dp(14), dp(8)); background = roundBg(P.chip, 20)
+            setOnClickListener { startActivity(Intent(this@MainActivity, StoreActivity::class.java)) }
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(10) })
         header.addView(ImageView(this).apply {
             setImageResource(R.drawable.ic_settings)
             scaleType = ImageView.ScaleType.FIT_CENTER

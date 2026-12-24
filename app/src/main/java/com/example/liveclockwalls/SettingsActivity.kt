@@ -52,6 +52,23 @@ class SettingsActivity : Activity() {
         row("App theme", Theme.get(this).name, ThemeActivity::class.java)
         val sp0 = Prefs.sp(this)
         row("Auto-change wallpaper", if (sp0.getBoolean(AutoChange.K_ON, false)) "On \u00B7 " + AutoChange.INTERVAL_NAMES[AutoChange.INTERVAL_MIN.indexOf(sp0.getInt(AutoChange.K_MIN, 0)).coerceAtLeast(0)] else "Off", AutoChangeActivity::class.java)
+        run {
+            val r = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(16))
+                background = GradientDrawable().apply { setColor(P.chip); cornerRadius = dp(16).toFloat() }
+                setOnClickListener {
+                    val et = EditText(this@SettingsActivity).apply { setText(Store.url(this@SettingsActivity)); setSingleLine(false) }
+                    android.app.AlertDialog.Builder(this@SettingsActivity).setTitle("Wallpaper store address")
+                        .setMessage("Link to the store's catalog.json").setView(et)
+                        .setPositiveButton("Save") { _, _ -> Store.setUrl(this@SettingsActivity, et.text.toString()); build() }
+                        .setNeutralButton("Reset") { _, _ -> Store.setUrl(this@SettingsActivity, ""); build() }
+                        .setNegativeButton("Cancel", null).show()
+                }
+            }
+            r.addView(TextView(this).apply { text = "Wallpaper store address"; textSize = 17f; setTextColor(P.chipText) })
+            r.addView(TextView(this).apply { text = Store.url(this@SettingsActivity); textSize = 12f; setTextColor(P.sub) })
+            root.addView(r, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(5)) })
+        }
         val u = Cloud.user(this)
         row("Login", if (u != null) (u.email ?: "Signed in") else "Not signed in", LoginActivity::class.java)
 
