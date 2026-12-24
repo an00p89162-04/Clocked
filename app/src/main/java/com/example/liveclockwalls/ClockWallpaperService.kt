@@ -1,10 +1,14 @@
 package com.example.liveclockwalls
 
 import android.content.SharedPreferences
+import android.app.WallpaperManager
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.service.wallpaper.WallpaperService
 import android.text.format.DateFormat
+import android.view.GestureDetector
+import android.view.MotionEvent
 import android.view.SurfaceHolder
 
 open class ClockWallpaperService : WallpaperService() {
@@ -24,7 +28,37 @@ open class ClockWallpaperService : WallpaperService() {
                 reload()
                 drawFrame()
                 schedule()
+                if (key != "cfg_" + (wall?.id ?: "")) ClockWidget.refresh(applicationContext)
             }
+        }
+
+        // ---- double-tap action (Settings > Gestures) ----
+        private var lastTap = 0L
+        private var lastAct = 0L
+        private val gestures = GestureDetector(applicationContext, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDoubleTap(e: MotionEvent): Boolean { doubleTap(); return true }
+        })
+
+        private fun doubleTap() {
+            if (isPreview) return
+            val a = prefs.getInt("tap_action", 0)
+            val now = System.currentTimeMillis()
+            if (a == 0 || now - lastAct < 800L) return
+            lastAct = now
+            AutoChange.advance(applicationContext, shuffleOverride = (a == 2), targetOverride = 1)
+        }
+
+        override fun onTouchEvent(event: MotionEvent) {
+            gestures.onTouchEvent(event)
+            super.onTouchEvent(event)
+        }
+
+        override fun onCommand(action: String?, x: Int, y: Int, z: Int, extras: Bundle?, resultRequested: Boolean): Bundle? {
+            if (action == WallpaperManager.COMMAND_TAP) {      // launchers pass home-screen taps this way
+                val now = System.currentTimeMillis()
+                if (now - lastTap <= 350L) { lastTap = 0L; doubleTap() } else lastTap = now
+            }
+            return super.onCommand(action, x, y, z, extras, resultRequested)
         }
 
         private var lockPending = false   // screen went off -> next screen-on is the lock screen
@@ -58,6 +92,7 @@ open class ClockWallpaperService : WallpaperService() {
             val w = Walls.find(applicationContext, prefs.getString(key, null) ?: prefs.getString("active", null))
             wall = w
             cfg = Prefs.loadCfg(applicationContext, w)
+            if (Saver.active(applicationContext)) cfg?.let { it.fx = 0; it.parTextOn = false; it.parWallOn = false }
             updateSensor()
         }
 
@@ -73,7 +108,7 @@ open class ClockWallpaperService : WallpaperService() {
             val now = System.currentTimeMillis()
             val animated = c.fx != 0 || c.parTextOn || c.parWallOn
             val d = when {
-                animated -> 33L
+                animated -> Saver.frameMs(applicationContext)
                 c.hasSeconds() -> 1000L - now % 1000L + 5L
                 else -> 60_000L - now % 60_000L + 50L
             }
@@ -82,6 +117,7 @@ open class ClockWallpaperService : WallpaperService() {
 
         override fun onCreate(surfaceHolder: SurfaceHolder) {
             super.onCreate(surfaceHolder)
+            setTouchEventsEnabled(true)
             Fonts.init(applicationContext)
             reload()
             prefs.registerOnSharedPreferenceChangeListener(listener)

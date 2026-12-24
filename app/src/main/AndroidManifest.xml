@@ -25,6 +25,27 @@
         <activity android:name=".LoginActivity" android:exported="false" />
         <activity android:name=".PreviewActivity" android:exported="false" />
         <activity android:name=".AutoChangeActivity" android:exported="false" />
+        <activity android:name=".ExtrasActivity" android:exported="false" />
+
+        <!-- Always-on style clock, selectable under Settings > Display > Screen saver -->
+        <service
+            android:name=".ClockDream"
+            android:exported="true"
+            android:label="Clocked clock"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
+        <!-- Home screen widget -->
+        <receiver android:name=".ClockWidget" android:exported="true" android:label="Clocked clock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
+        </receiver>
 
         <!-- ML Kit subject segmentation model (automatic cut-out of your own photos), fetched by Google Play services -->
         <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="subject_segment" />

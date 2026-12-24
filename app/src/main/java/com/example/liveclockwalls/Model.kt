@@ -323,6 +323,7 @@ object Prefs {
     fun saveCfg(c: Context, w: Wall, cfg: Cfg) {
         sp(c).edit().putString("cfg_" + w.id, cfg.toJson().toString()).putInt("ver_" + w.id, CFG_VER).apply()
         Cloud.schedule(c)
+        ClockWidget.refresh(c)
     }
 
     fun resetCfg(c: Context, w: Wall) {

@@ -43,15 +43,15 @@ object AutoChange {
     }
 
     /** Picks and applies the next wallpaper; returns it (or null when the chosen group has nothing else to show). */
-    fun advance(ctx: Context): Wall? {
+    fun advance(ctx: Context, shuffleOverride: Boolean? = null, targetOverride: Int? = null): Wall? {
         val sp = Prefs.sp(ctx)
-        val target = sp.getInt(K_TARGET, 2)
+        val target = targetOverride ?: sp.getInt(K_TARGET, 2)
         val pool = pool(ctx)
         val curKey = if (target == 0) "active_lock" else "active_home"
         val cur = sp.getString(curKey, null) ?: sp.getString("active", null)
         val others = pool.filter { it.id != cur }
         if (others.isEmpty()) return null
-        val next = if (sp.getBoolean(K_SHUF, true)) others.random() else {
+        val next = if (shuffleOverride ?: sp.getBoolean(K_SHUF, true)) others.random() else {
             val i = pool.indexOfFirst { it.id == cur }
             pool[(i + 1).mod(pool.size)]
         }
@@ -63,6 +63,7 @@ object AutoChange {
         if (target == 0 || target == 2) ed.putString("active_lock", next.id)
         if (target == 1 || target == 2) ed.putString("active_home", next.id)
         ed.putString("active", next.id).putLong(K_LAST, System.currentTimeMillis()).apply()
+        ClockWidget.refresh(ctx)
         return next
     }
 }

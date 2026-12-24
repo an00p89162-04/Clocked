@@ -49,9 +49,29 @@ class SettingsActivity : Activity() {
             r.addView(TextView(this).apply { text = "\u203A"; textSize = 26f; setTextColor(P.sub) })
             root.addView(r, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(5)) })
         }
+        fun page(title: String, sub: String, pg: String) {
+            val r = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(16), dp(16), dp(16), dp(16))
+                background = GradientDrawable().apply { setColor(P.chip); cornerRadius = dp(16).toFloat() }
+                setOnClickListener { startActivity(Intent(this@SettingsActivity, ExtrasActivity::class.java).putExtra("page", pg)) }
+            }
+            val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            col.addView(TextView(this).apply { text = title; textSize = 17f; setTextColor(P.chipText) })
+            col.addView(TextView(this).apply { text = sub; textSize = 13f; setTextColor(P.sub) })
+            r.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
+            r.addView(TextView(this).apply { text = "\u203A"; textSize = 26f; setTextColor(P.sub) })
+            root.addView(r, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(5)) })
+        }
         row("App theme", Theme.get(this).name, ThemeActivity::class.java)
         val sp0 = Prefs.sp(this)
         row("Auto-change wallpaper", if (sp0.getBoolean(AutoChange.K_ON, false)) "On \u00B7 " + AutoChange.INTERVAL_NAMES[AutoChange.INTERVAL_MIN.indexOf(sp0.getInt(AutoChange.K_MIN, 0)).coerceAtLeast(0)] else "Off", AutoChangeActivity::class.java)
+        val sp1 = Prefs.sp(this)
+        page("Battery & performance", listOf("Saver off", "Saver auto", "Saver always")[sp1.getInt(Saver.K_MODE, 1).coerceIn(0, 2)], "power")
+        page("Always-on clock", "Dim clock screen saver", "aod")
+        page("Gestures", if (sp1.getInt("tap_action", 0) == 0) "Double-tap off" else "Double-tap changes wallpaper", "gesture")
+        page("Home screen widget", "Clock widget settings", "widget")
+        page("Backup & restore", "Save or restore settings and photos", "backup")
         val u = Cloud.user(this)
         row("Login", if (u != null) (u.email ?: "Signed in") else "Not signed in", LoginActivity::class.java)
 
