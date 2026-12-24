@@ -125,6 +125,8 @@ open class ClockWallpaperService : WallpaperService() {
             try {
                 scene.draw(canvas, canvas.width, canvas.height, w, c,
                     DateFormat.is24HourFormat(applicationContext), tilt.x, tilt.y)
+            } catch (e: Throwable) {
+                Crash.log(applicationContext, e)
             } finally {
                 holder.unlockCanvasAndPost(canvas)
             }

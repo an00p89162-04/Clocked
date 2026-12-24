@@ -163,9 +163,9 @@ object Fonts {
     private val cache = HashMap<Int, Typeface>()
     private var appCtx: Context? = null
 
-    fun init(c: Context) { appCtx = c.applicationContext; Info.appCtx = c.applicationContext }
+    fun init(c: Context) { appCtx = c.applicationContext; Info.appCtx = c.applicationContext; Crash.install(c) }
 
-    fun get(index: Int): Typeface {
+    @Synchronized fun get(index: Int): Typeface {
         val i = index.coerceIn(0, files.size - 1)
         return cache.getOrPut(i) {
             try {

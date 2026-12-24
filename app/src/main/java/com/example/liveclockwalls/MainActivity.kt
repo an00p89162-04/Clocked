@@ -117,17 +117,23 @@ class MainActivity : Activity() {
                 setPadding(margin, dp(24), margin, dp(24))
             })
         }
+        Thumbs.gen++
+        val myGen = Thumbs.gen
         val grid = GridLayout(this).apply { columnCount = 2 }
         shown.forEach { wall ->
             val th = (270 * Screen.ratio(this@MainActivity)).toInt()
-            val bmp = Bitmap.createBitmap(270, th, Bitmap.Config.ARGB_8888)
-            Scene().draw(Canvas(bmp), 270, th, wall, Prefs.loadCfg(this, wall), is24, 0f, 0f)
+            val tcfg = Prefs.loadCfg(this, wall)
+            val tkey = Thumbs.key(wall, tcfg, is24)
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutParams = GridLayout.LayoutParams().apply { width = colW; setMargins(margin, margin, margin, margin) }
             }
             cell.addView(ImageView(this).apply {
-                setImageBitmap(bmp)
+                setBackgroundColor(P.card)
+                tag = tkey
+                val hit = Thumbs.cached(tkey)
+                if (hit != null) setImageBitmap(hit)
+                else Thumbs.load(tkey, wall, tcfg, is24, 270, th, myGen) { b -> if (tag == tkey) setImageBitmap(b) }
                 scaleType = ImageView.ScaleType.FIT_XY
                 layoutParams = LinearLayout.LayoutParams(colW, (colW * Screen.ratio(this@MainActivity)).toInt())
                 setOnClickListener {
