@@ -232,12 +232,44 @@ class Scene {
         if (clockLines != null && cfg.clock.front == front) {
             drawLayer(c, w, h, cfg.clock, clockLines, wall.clockTop, ox, oy, clockCap, null, false)
         }
+        var dateBox: FloatArray? = null
         if (cfg.date.on && cfg.date.front == front) {
+            dateBox = drawLayer(c, w, h, cfg.date, dateLines(cfg.date, now), wall.clockTop - 0.045f, ox, oy, h * 0.03f, clockBox, true)
             drawLayer(c, w, h, cfg.date, dateLines(cfg.date, now), wall.clockTop - 0.045f, ox, oy, h * 0.03f, clockBox, false)
+        }
+        // auto: under the date when the date sits below the clock, otherwise under the clock
+        val infoMode = if (cfg.infoPos != 0) cfg.infoPos else if (cfg.date.on && cfg.date.anchor == 2) 2 else 3
+        // under the clock it is always drawn in front so a cut-out subject never hides it
+        if (cfg.infoMask != 0 && (if (infoMode == 3) front else cfg.date.front == front)) {
+            val txt = Info.text(cfg.infoMask, is24, cfg.infoF)
+            if (txt.isNotEmpty()) {
+                val mode = infoMode
+                val dRef: FloatArray? = if (mode == 3 || !cfg.date.on) null
+                    else (dateBox ?: drawLayer(c, w, h, cfg.date, dateLines(cfg.date, now), wall.clockTop - 0.045f, ox, oy, h * 0.03f, clockBox, true))
+                val ref = dRef ?: clockBox
+                val il = infoLayer(cfg)
+                il.anchor = if (mode == 1 && dRef != null) 1 else 2
+                drawLayer(c, w, h, il, listOf(listOf(Seg(txt, 0))), wall.clockTop + 0.2f, ox, oy, h * 0.03f, ref, false)
+            }
         }
         if (cfg.text.on && cfg.text.front == front) {
             drawLayer(c, w, h, cfg.text, textLines(cfg.text), 0.82f, ox, oy, h * 0.05f, clockBox, false)
         }
+    }
+
+    private val infoL = TextLayer(on = true)
+
+    /** The info line looks like the date (font, colour, glow) but a bit smaller, and sits right under it. */
+    private fun infoLayer(cfg: Cfg): TextLayer {
+        val d = cfg.date
+        val l = infoL
+        l.font = d.font; l.spacing = d.spacing; l.c1 = d.c1; l.c2 = d.c1; l.c3 = d.c1
+        l.alpha = d.alpha; l.caps = d.caps; l.front = d.front
+        l.size = d.size * cfg.infoSize; l.lineGap = 1f; l.stretch = 1f; l.stretchY = 1f
+        l.skew = 0f; l.tiltX = 0f; l.tiltY = 0f; l.rot = 0f; l.dx = 0f; l.dy = 0f
+        l.anchor = 2; l.align = 0; l.gap = 0.006f
+        for (i in 0..2) { l.glowC[i] = d.glowC[0]; l.glowS[i] = d.glowS[0]; l.strokeC[i] = d.strokeC[0]; l.strokeS[i] = d.strokeS[0] }
+        return l
     }
 
     private fun clockLines(L: TextLayer, now: Date, is24: Boolean): List<List<Seg>> {

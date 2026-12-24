@@ -36,7 +36,8 @@ class EditorActivity : Activity() {
     private val mainNames = listOf("Clock", "Date", "Text", "Effects", "Parallax", "Colorize")
 
     private fun subNames(m: Int): List<String> = when (m) {
-        0, 1 -> listOf("Format", "Typography", "Colors", "Position", "Transform", "Effects")
+        0 -> listOf("Format", "Typography", "Colors", "Position", "Transform", "Effects")
+        1 -> listOf("Format", "Typography", "Colors", "Position", "Transform", "Effects", "Info")
         2 -> listOf("Content", "Typography", "Colors", "Position", "Transform", "Effects")
         3 -> listOf("Type", "Properties", "Appearance")
         4 -> listOf("Clock, Date & Text", "Wallpaper")
@@ -125,6 +126,7 @@ class EditorActivity : Activity() {
 
     override fun onResume() {
         super.onResume(); preview.startSensors()
+        if ((cfg.infoMask and Info.WX) != 0 && Info.updateLocation(this)) Info.refreshNow(this)
     }
     override fun onPause() { super.onPause(); preview.stopSensors() }
 
@@ -227,6 +229,19 @@ class EditorActivity : Activity() {
                 if (!isClock) add(toggle("ALL CAPS", L.caps) { L.caps = it; changed() })
             }
             2 -> {
+                add(TextView(this).apply {
+                    text = "\u2728  Match wallpaper colors"; gravity = Gravity.CENTER; textSize = 15f; setTextColor(P.selText)
+                    background = roundBg(BLUE, 16f); setPadding(0, dp(12), 0, dp(12))
+                    setOnClickListener {
+                        val (main, accent) = ColorMatch.suggest(this@EditorActivity, wall, cfg)
+                        if (isClock) { cfg.clock.c1 = main; cfg.clock.c2 = accent; cfg.clock.c3 = main }
+                        if (isClock || isDate) {
+                            if (isClock) { cfg.date.c1 = main; cfg.date.c2 = main; cfg.date.c3 = main } else { L.c1 = main; L.c2 = main; L.c3 = main }
+                        } else { L.c1 = main; L.c2 = main; L.c3 = main }
+                        changed(); showTabs()
+                        Toast.makeText(this@EditorActivity, "Colors matched to the wallpaper", Toast.LENGTH_SHORT).show()
+                    }
+                })
                 add(colorPicker(if (isClock) "Hours" else "Color", L.c1) {
                     L.c1 = it
                     if (!isClock) { L.c2 = it; L.c3 = it }
@@ -253,6 +268,7 @@ class EditorActivity : Activity() {
                 add(slider("Position Y", -1f, 1f, L.dy) { L.dy = it; changed() })
                 add(slider("Scale", 0.3f, 2.5f, L.size) { L.size = it; changed() })
             }
+            6 -> infoContent()
             5 -> {
                 val parts = if (isClock) listOf("Hours", "Minutes", "Seconds") else listOf(if (isDate) "Date" else "Text")
                 parts.forEachIndexed { k, nm ->
@@ -272,6 +288,45 @@ class EditorActivity : Activity() {
                 add(slider("Perspective (left-right)", -60f, 60f, L.tiltY, "%.0f") { L.tiltY = it; changed() })
                 add(slider("Perspective (up-down)", -60f, 60f, L.tiltX, "%.0f") { L.tiltX = it; changed() })
             }
+        }
+    }
+
+    private fun setInfoBit(bit: Int, on: Boolean) {
+        cfg.infoMask = if (on) cfg.infoMask or bit else cfg.infoMask and bit.inv()
+        changed()
+    }
+
+    private fun infoContent() {
+        add(label("Small line under the date"))
+        add(toggle("Battery level", (cfg.infoMask and Info.BAT) != 0) { setInfoBit(Info.BAT, it) })
+        add(toggle("Next alarm", (cfg.infoMask and Info.ALARM) != 0) { setInfoBit(Info.ALARM, it) })
+        add(toggle("Weather", (cfg.infoMask and Info.WX) != 0) { on -> setInfoBit(Info.WX, on); if (on) ensureWeather() })
+        add(label("Position"))
+        add(chips(listOf("Auto", "Above date", "Below date", "Below clock"), cfg.infoPos, 2, null) { cfg.infoPos = it; changed() })
+        add(slider("Info size", 0.4f, 1.5f, cfg.infoSize) { cfg.infoSize = it; changed() })
+        add(label("Temperature unit"))
+        add(chips(listOf("\u00B0C", "\u00B0F"), if (cfg.infoF) 1 else 0, 2, null) { cfg.infoF = it == 1; changed() })
+        add(label("It uses the date font and color. Auto puts it under the clock (or under the date when the date is below the clock). Weather uses your approximate location (asked once) and the free Open-Meteo service, so it needs internet."))
+    }
+
+    private fun ensureWeather() {
+        if (Info.hasLocationPermission(this)) { fetchWeatherNow() }
+        else requestPermissions(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION), 77)
+    }
+
+    private fun fetchWeatherNow() {
+        if (Info.updateLocation(this)) {
+            Info.refreshNow(this) { preview.invalidate() }
+        } else {
+            Toast.makeText(this, "Couldn't find your location yet. Open a maps app once, then toggle Weather again.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 77) {
+            if (grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) fetchWeatherNow()
+            else Toast.makeText(this, "Weather needs location permission", Toast.LENGTH_SHORT).show()
         }
     }
 

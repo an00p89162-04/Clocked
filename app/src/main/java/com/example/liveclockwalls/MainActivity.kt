@@ -159,6 +159,40 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancel", null).show()
     }
 
+    /** ML Kit subject segmentation (model comes from Google Play services). Saves subject.png next to bg.jpg. */
+    private fun autoCutout(dir: File, src: Bitmap) {
+        Toast.makeText(this, "Cutting out the subject\u2026", Toast.LENGTH_LONG).show()
+        fun done(msg: String) {
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+            Walls.invalidate(); curCat = "Mine"; build()
+        }
+        try {
+            val longSide = maxOf(src.width, src.height)
+            val sc = if (longSide > 1600) 1600f / longSide else 1f
+            val input = if (sc < 1f) Bitmap.createScaledBitmap(src, (src.width * sc).toInt(), (src.height * sc).toInt(), true) else src
+            val seg = com.google.mlkit.vision.segmentation.subject.SubjectSegmentation.getClient(
+                com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions.Builder().enableForegroundBitmap().build())
+            seg.process(com.google.mlkit.vision.common.InputImage.fromBitmap(input, 0))
+                .addOnSuccessListener { res ->
+                    val fg = res.foregroundBitmap
+                    if (fg == null) { done("No clear subject found. Wallpaper added without depth."); seg.close(); return@addOnSuccessListener }
+                    Thread {
+                        val ok = try {
+                            FileOutputStream(File(dir, "subject.png")).use { fg.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                            true
+                        } catch (e: Throwable) { false }
+                        runOnUiThread { done(if (ok) "Depth effect added" else "Couldn't save the cut-out"); seg.close() }
+                    }.start()
+                }
+                .addOnFailureListener {
+                    done("Auto cut-out isn't available right now (it needs Google Play services and internet the first time). You can try again later or choose a PNG.")
+                    seg.close()
+                }
+        } catch (e: Throwable) {
+            done("Auto cut-out isn't available on this phone.")
+        }
+    }
+
     private fun pickImage(req: Int) {
         val i = Intent(Intent.ACTION_GET_CONTENT).apply {
             type = "image/*"
@@ -194,9 +228,11 @@ class MainActivity : Activity() {
             Walls.invalidate()
             AlertDialog.Builder(this)
                 .setTitle("Depth effect (optional)")
-                .setMessage("To put the clock BEHIND your subject, pick a transparent PNG cut-out of the same photo (background removed, same framing).")
-                .setPositiveButton("Choose PNG") { _, _ -> pickImage(REQ_FG) }
+                .setMessage("Put the clock BEHIND your subject. \"Auto cut-out\" finds the subject for you on this phone. Or choose your own transparent PNG of the same photo.")
+                .setPositiveButton("Auto cut-out") { _, _ -> autoCutout(dir, bmp) }
+                .setNeutralButton("Choose PNG") { _, _ -> pickImage(REQ_FG) }
                 .setNegativeButton("Skip") { _, _ -> curCat = "Mine"; build() }
+                .setCancelable(false)
                 .show()
         } else if (requestCode == REQ_FG) {
             val dir = pendingDir

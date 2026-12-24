@@ -50,6 +50,8 @@ class SettingsActivity : Activity() {
             root.addView(r, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(5)) })
         }
         row("App theme", Theme.get(this).name, ThemeActivity::class.java)
+        val sp0 = Prefs.sp(this)
+        row("Auto-change wallpaper", if (sp0.getBoolean(AutoChange.K_ON, false)) "On \u00B7 " + AutoChange.INTERVAL_NAMES[AutoChange.INTERVAL_MIN.indexOf(sp0.getInt(AutoChange.K_MIN, 0)).coerceAtLeast(0)] else "Off", AutoChangeActivity::class.java)
         val u = Cloud.user(this)
         row("Login", if (u != null) (u.email ?: "Signed in") else "Not signed in", LoginActivity::class.java)
 

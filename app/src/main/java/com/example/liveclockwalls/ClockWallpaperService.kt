@@ -42,6 +42,7 @@ open class ClockWallpaperService : WallpaperService() {
                     android.content.Intent.ACTION_SCREEN_OFF -> { lockPending = true; handler.removeCallbacks(recheck) }
                     android.content.Intent.ACTION_USER_PRESENT -> {
                         lockPending = false; handler.removeCallbacks(recheck)
+                        if (!isPreview) AutoChange.maybeAdvance(applicationContext, true)
                         reload(); drawFrame(); schedule()
                     }
                 }
@@ -93,6 +94,7 @@ open class ClockWallpaperService : WallpaperService() {
         override fun onVisibilityChanged(v: Boolean) {
             visible = v
             if (v) {
+                if (!isPreview) AutoChange.maybeAdvance(applicationContext, false)
                 reload()
                 if (lockPending) { handler.removeCallbacks(recheck); handler.postDelayed(recheck, 1200L) }
             }

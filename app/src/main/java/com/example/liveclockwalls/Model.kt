@@ -163,7 +163,7 @@ object Fonts {
     private val cache = HashMap<Int, Typeface>()
     private var appCtx: Context? = null
 
-    fun init(c: Context) { appCtx = c.applicationContext }
+    fun init(c: Context) { appCtx = c.applicationContext; Info.appCtx = c.applicationContext }
 
     fun get(index: Int): Typeface {
         val i = index.coerceIn(0, files.size - 1)
@@ -254,6 +254,12 @@ class Cfg {
     var parWallOn = false
     var parWallAmt = 1f
 
+    // info line under the date: bit 1 battery, 2 next alarm, 4 weather
+    var infoMask = 0
+    var infoSize = 0.75f
+    var infoF = false
+    var infoPos = 0          // 0 auto, 1 above date, 2 below date, 3 below clock
+
     var hue = 0f
     var sat = 1f
     var bright = 0f
@@ -265,6 +271,7 @@ class Cfg {
         put("fxSize", fxSize.toDouble()); put("fxColor", fxColor); put("fxAlpha", fxAlpha.toDouble())
         put("parTextOn", parTextOn); put("parTextAmt", parTextAmt.toDouble())
         put("parWallOn", parWallOn); put("parWallAmt", parWallAmt.toDouble())
+        put("infoMask", infoMask); put("infoSize", infoSize.toDouble()); put("infoF", infoF); put("infoPos", infoPos)
         put("hue", hue.toDouble()); put("sat", sat.toDouble())
         put("bright", bright.toDouble()); put("contrast", contrast.toDouble())
     }
@@ -277,6 +284,7 @@ class Cfg {
         fxSize = j.f("fxSize", fxSize); fxColor = j.optInt("fxColor", fxColor); fxAlpha = j.f("fxAlpha", fxAlpha)
         parTextOn = j.optBoolean("parTextOn", parTextOn); parTextAmt = j.f("parTextAmt", parTextAmt)
         parWallOn = j.optBoolean("parWallOn", parWallOn); parWallAmt = j.f("parWallAmt", parWallAmt)
+        infoMask = j.optInt("infoMask", infoMask); infoSize = j.f("infoSize", infoSize); infoF = j.optBoolean("infoF", infoF); infoPos = j.optInt("infoPos", infoPos)
         hue = j.f("hue", hue); sat = j.f("sat", sat); bright = j.f("bright", bright); contrast = j.f("contrast", contrast)
     }
 

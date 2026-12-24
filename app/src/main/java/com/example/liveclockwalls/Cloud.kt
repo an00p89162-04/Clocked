@@ -22,7 +22,8 @@ object Cloud {
 
     private fun synced(key: String) =
         key.startsWith("cfg_") || key.startsWith("ver_") || key == "favs" || key == "theme" ||
-            key == "active" || key == "active_home" || key == "active_lock"
+            key == "active" || key == "active_home" || key == "active_lock" ||
+            (key.startsWith("auto_") && key != "auto_last")
 
     fun snapshot(c: Context): String {
         val o = JSONObject()
