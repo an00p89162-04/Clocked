@@ -29,8 +29,6 @@ object Walls {
         val app = ctx.applicationContext
         val list = ArrayList<Wall>(builtIn)
         list.addAll(fromAssets(app))
-        val have = list.map { it.id }.toHashSet()
-        fromDownloads(app).forEach { if (it.id !in have) list.add(it) }
         val mine = File(app.filesDir, "mine").listFiles()?.filter { it.isDirectory }?.sortedBy { it.name }
             ?: emptyList()
         mine.forEachIndexed { i, d ->
@@ -199,16 +197,12 @@ object Walls {
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
     }
     private val assetDims = HashMap<String, IntArray>()
-    /** Bundled assets use relative paths; downloaded wallpapers use absolute file paths. */
-    private fun openAny(ctx: Context, path: String): java.io.InputStream =
-        if (path.startsWith("/")) java.io.FileInputStream(path) else ctx.assets.open(path)
-
     @Synchronized
     private fun decodeScaled(ctx: Context, path: String, w: Int, h: Int): Bitmap? {
         return try {
             val d = assetDims.getOrPut(path) {
                 val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                openAny(ctx, path).use { BitmapFactory.decodeStream(it, null, o) }
+                ctx.assets.open(path).use { BitmapFactory.decodeStream(it, null, o) }
                 intArrayOf(o.outWidth, o.outHeight)
             }
             var s = 1
@@ -216,7 +210,7 @@ object Walls {
             val key = "$path@$s"
             assetCache.get(key) ?: run {
                 val o2 = BitmapFactory.Options().apply { inSampleSize = s }
-                val b = openAny(ctx, path).use { BitmapFactory.decodeStream(it, null, o2) }
+                val b = ctx.assets.open(path).use { BitmapFactory.decodeStream(it, null, o2) }
                 if (b != null) assetCache.put(key, b)
                 b
             }
@@ -247,22 +241,6 @@ object Walls {
         c.text.font = clk.font; c.text.c1 = clk.c1
         c.parWallOn = false; c.parTextOn = false   // parallax off by default (depth cut-out still works)
         c
-    }
-
-    /** Wallpapers fetched from the Store: filesDir/dl/<Name>/{bg.webp, subject.webp, config.json} */
-    private fun fromDownloads(app: Context): List<Wall> {
-        val dirs = File(app.filesDir, "dl").listFiles()?.filter { it.isDirectory }?.sortedBy { it.name } ?: return emptyList()
-        return dirs.mapNotNull { d ->
-            val bg = File(d, "bg.webp"); if (!bg.exists()) return@mapNotNull null
-            val sub = File(d, "subject.webp")
-            val j = try { JSONObject(File(d, "config.json").readText()) } catch (e: Exception) { null }
-            Wall("a_" + d.name, j?.optString("name", "")?.ifEmpty { null } ?: d.name.replace('_', ' '),
-                j?.optString("cat", "")?.ifEmpty { null } ?: "Extra",
-                j?.optDouble("clockTop", 0.12)?.toFloat() ?: 0.12f,
-                if (j != null) cfgFromJson(j) else mk(Fonts.idx("font79.otf"), Color.WHITE, Color.WHITE, 4),
-                bg = { c, w, h -> decodeScaled(app, bg.absolutePath, w, h)?.let { drawCrop(c, it, w, h) } },
-                subject = if (sub.exists()) ({ c, w, h -> decodeScaled(app, sub.absolutePath, w, h)?.let { drawCrop(c, it, w, h) } }) else null)
-        }
     }
 
     /** assets/wallpapers/<Name>/bg.jpg (+ optional subject.png) */
